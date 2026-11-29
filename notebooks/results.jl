@@ -2,8 +2,11 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 
 #%% web id=intro
 @web(html"""
+<div class="intro-wrap">
+<a id="site-switch" class="site-switch" href="cabauw/index.html">Cabauw results &rarr;</a>
 <div class="md">
 <h1 class="intro-title">Simulation Results Reel-Out testing at Maasvlakte, NL</h1>
+</div>
 </div>
 <div class="video-frame">
   <img id="video-poster" class="video-poster" src="/n/results/asset/notebooks/images/reelout_thumb.jpg"
@@ -15,6 +18,12 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 css"""
 /* the export's auto-generated doc header duplicates this cell's own title — this IS the title */
 .exp-titleblock { display: none; }
+.intro-wrap { display: flex; flex-direction: column; }
+.site-switch {
+  align-self: flex-end; padding: .3rem .8rem; border: 1px solid currentColor;
+  border-radius: 6px; color: inherit; font-size: .9rem; text-decoration: none; opacity: .8;
+}
+.site-switch:hover { opacity: 1; }
 .video-frame { position: relative; width: 100%; max-width: 800px; margin: 1rem auto 0; }
 .video-poster { display: block; width: 100%; height: auto; border-radius: 6px; cursor: pointer; }
 .video-poster[hidden] { display: none; }
@@ -28,6 +37,9 @@ css"""
 #reelout-video[hidden] { display: none; }
 """,
 js"""
+// The exported page links its sibling page; the live notebook links the other notebook.
+const sw = document.getElementById("site-switch");
+if (sw && window.Slate && Slate.isLive()) sw.href = "/n/results_cabauw";
 const poster = document.getElementById("video-poster");
 const overlay = document.getElementById("play-overlay");
 const vid = document.getElementById("reelout-video");
