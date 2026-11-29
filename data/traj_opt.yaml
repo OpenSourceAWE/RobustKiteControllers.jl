@@ -26,8 +26,8 @@ traj_opt:
     startup_wind_ramp_step:     1.0   # [m/s]
 
   seed:  # depower seed of the solve, ramped with the wind
-    input_depower:     1.6   # depower SEED in metres of tape (the ROM's band 1.5-2.6), not depower_setpoint [m]
-    input_depower_wind_ref:  7.0   # wind at which input_depower IS the seed  [m/s]
+    input_depower:     1.7   # depower SEED in metres of tape (the ROM's band 1.7-2.6), not depower_setpoint [m]
+    input_depower_wind_ref:  7.4   # wind at which input_depower IS the seed; 1.6 m at 7.0 m/s before the 1.7 m bound [m/s]
     input_depower_per_wind:  0.25  # tape added per m/s above that; one-sided [m/(m/s)]
     input_depower_seed_max:  2.45  # ramp ceiling, inside the 2026-11-05 ROM's 2.6 m (1.85 for the old ROM): at
                                    # 10 m/s the optimum is near 2.4 m and a seed at 1.85 cannot be marched [m]

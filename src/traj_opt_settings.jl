@@ -68,7 +68,7 @@ $(TYPEDFIELDS)
 """
 @with_kw mutable struct TrajOptSeed @deftype Float64
     "Power-tape length seed `l_dp` on AWETrim's scale [m]"
-    input_depower = 1.6
+    input_depower = 1.7
     "Wind speed at which `input_depower` is the seed [m/s]"
     input_depower_wind_ref = 7.0
     "Tape length added to the seed per m/s above `input_depower_wind_ref` [m/(m/s)]"
