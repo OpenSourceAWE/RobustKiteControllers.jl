@@ -5,14 +5,17 @@
 ### Changed
 
 - Flies against AWETrim's 2026-11-05 LEI-V3 ROM (`rom_config_aerostructural.yaml`), which
-  needs AWETrim with the reel-out angle-of-attack box from the ROM's validity (branch
-  `feat/server-aero-forces`). At the same power tape the two models do not pull the same:
+  needs AWETrim with the reel-out angle-of-attack box from the ROM's validity
+  (`feat/server-aero-forces`, merged into `develop` on 2026-11-10). `bin/install_awetrim`
+  now installs a pinned commit of `develop` (`2bbfdc9`) instead of its latest commit;
+  `AWETRIM_REV` overrides it. At the same power tape the two models do not pull the same:
   at matched lift + drag resultant V3Kite's tape is the ROM's minus 0.372 m (std 0.010 m,
   from `validate_lift_drag.jl` and AWETrim's `examples/server/identify_depower_offset.py`),
   so `depower_offset` is -0.074. Power ratio before / after: Cabauw 4 m/s 0.52 / 1.11,
   Maasvlakte 4 m/s 0.58 / 1.21; with it Cabauw 7 0.99, Cabauw 10 0.89, Maasvlakte 7 1.07,
   Maasvlakte 10 0.96 (2026-11-08). Redo the offset whenever the ROM or V3Kite changes.
-- The depower seed bounds are the new ROM's band, 1.5-2.6 m (was 1.1-2.3), and
+- The depower seed bounds are the new ROM's band, 1.7-2.6 m (was 1.1-2.3), the seed
+  `input_depower` 1.7 m with the ramp from 7.4 m/s, and
   `input_depower_seed_max` 2.45 m (was 1.85): at 10 m/s the optimum is near 2.4 m and a
   seed at 1.85 m cannot be marched.
 - The high-wind figure is larger: `pattern_elevation_amplitude_max_high` 17° (was 13°)

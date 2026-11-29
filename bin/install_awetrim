@@ -2,8 +2,11 @@
 # Copyright (c) 2026 Uwe Fechner
 # SPDX-License-Identifier: MIT
 #
-# bash script to install the develop branch of https://github.com/awegroup/AWETrim
-# in the folder ../AWETrim
+# bash script to install https://github.com/awegroup/AWETrim in the folder ../AWETrim,
+# at the commit of its develop branch this package was flown and tuned against (REV).
+# A newer develop may change the ROM, which moves depower_offset and every scenario
+# result, so moving the pin is a deliberate step: set REV and re-fly the scenarios.
+# AWETRIM_REV=<commit|branch> overrides it for one install, e.g. AWETRIM_REV=origin/develop.
 #
 # AWETrim is a Python project, so it gets its own venv with the dev and server
 # extras installed in editable mode; bin/run_server (here and in AWETrim) expects
@@ -12,9 +15,9 @@
 # The checkout is a sibling of this repository, not a subdirectory, so it is
 # shared with the other workspaces that talk to the same server.
 #
-# Re-running the script is safe: an existing checkout is fetched and fast-forwarded
-# rather than re-cloned, and the venv is only created if it is missing. A checkout
-# with local modifications is left alone apart from the dependency install.
+# Re-running the script is safe: an existing checkout is fetched and moved to REV
+# (a detached HEAD) rather than re-cloned, and the venv is only created if it is missing.
+# A checkout with local modifications is left alone apart from the dependency install.
 #
 # At the end the optimizer's two caches in output/ are cleared (the failed-request
 # cache opt_failure_cache.yaml and the solution cache opt_chain_cache/): their keys
@@ -25,6 +28,8 @@ set -euo pipefail
 
 REPO_URL="https://github.com/awegroup/AWETrim"
 BRANCH="develop"
+# develop after PR #31 (feat/server-aero-forces, 2026-11-10): the 2026-11-05 LEI-V3 ROM.
+REV="${AWETRIM_REV:-2bbfdc97d045c1002b108798da2bf4ef1829bae5}"
 TARGET="../AWETrim"
 
 if [[ $(basename "$(pwd)") == "bin" ]]; then
@@ -51,10 +56,9 @@ if [[ -d $TARGET/.git ]]; then
     echo "Found an existing checkout in $(cd "$TARGET" && pwd), updating it ..."
     git -C "$TARGET" fetch origin "$BRANCH"
     if [[ -n $(git -C "$TARGET" status --porcelain) ]]; then
-        echo "WARNING: the checkout has local modifications, skipping the branch update." >&2
+        echo "WARNING: the checkout has local modifications, not moving it to $REV." >&2
     else
-        git -C "$TARGET" checkout "$BRANCH"
-        git -C "$TARGET" merge --ff-only "origin/$BRANCH"
+        git -C "$TARGET" checkout --detach "$REV"
     fi
 elif [[ -e $TARGET ]]; then
     echo "ERROR: $TARGET exists but is not a git repository." >&2
@@ -63,9 +67,11 @@ elif [[ -e $TARGET ]]; then
 else
     echo "Cloning $REPO_URL ($BRANCH) into $TARGET ..."
     git clone --branch "$BRANCH" "$REPO_URL" "$TARGET"
+    git -C "$TARGET" checkout --detach "$REV"
 fi
 
 cd "$TARGET"
+echo "AWETrim at $(git rev-parse --short HEAD) ($(git log -1 --format=%cd --date=short))"
 
 # --- virtual environment ------------------------------------------------------
 if [[ ! -x venv/bin/python ]]; then
