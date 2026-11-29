@@ -21,7 +21,8 @@ Manifest*.toml.bak
 /data/windfield_*.npz
 .markdownlint.json
 trajectories/
-notebooks/images/
+notebooks/images/*
+!notebooks/images/reelout_thumb.jpg
 
 # Per-machine Claude Code permissions; .claude/skills/ is checked in.
 /.claude/settings.local.json
