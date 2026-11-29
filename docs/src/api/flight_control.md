@@ -21,6 +21,7 @@ fc_settings
 wind_schedule
 apply_wind_schedule!
 low_wind_schedule
+high_wind_l_tether
 low_wind_reference
 apply_low_wind_schedule!
 ```
