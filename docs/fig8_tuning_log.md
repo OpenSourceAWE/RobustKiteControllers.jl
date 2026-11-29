@@ -6492,3 +6492,28 @@ curvature margin ("flew margin") falls with the wind: 1.8 at Cabauw 3, ~1.0 at C
 
 `cabauw/v05.75_2`, `v05.75_3` and `v10_2` are not in the build list and still hold
 2026-11-07 runs.
+
+## 2026-11-29 — Turn-rate table to depower 0.40: relay about a climbing heading
+
+Cabauw 10 m/s flies depower 0.382, past the table's 0.375, so its three re-optimizations
+were installed with "margin Inf" (the feasibility check is skipped when the lookup throws).
+The 0.40 cell, dropped on 2026-10-25 with the wing drag, did not come back with the existing
+flights: all three of `FLIGHT_SETTINGS_HIGH` sank to the 10° floor within 25-41 s, at
+9.51, 13 and 16 m/s alike, and with `el_hold` 30-50°. At 0.40 the kite floats to ~60° at
+v_a 13-15 m/s before the relay starts; once a turn overshoots past heading 90° gravity
+turns it down faster than ±0.10-0.15 turns it back (heading stuck at 104-118° for 8 s at
+-0.10 while it sinks 52° -> 14°), so more wind only reaches the floor sooner.
+
+Amplitude and band centre at 0.40, 9.51 m/s (`el_hold_tilt` 25°):
+
+| centre | 0.20 | 0.25 | 0.30 |
+|--:|--|--|--|
+| 60° | 200 s, el 15.7-50.8° | 200 s, el 12.6-43.1° | sinks, 25 s |
+| 75° | 200 s, el 10.8-48.0° | sinks, 27 s | sinks, 24 s |
+| 90° | sinks, 30 s | sinks, 26 s | sinks, 24 s |
+
+`FLIGHT_SETTINGS_FULL` (from `FULL_DEPOWER` = 0.40) flies the three that passed. The 0.40
+row: 3/3 steady, c1 0.1280 ± 0.0004, c2 4.15, delay 0.261 s, v_a 23.7 m/s. The same three
+flights at 0.375 give c1 0.1450 against the row's 0.1444 (+0.4 %), delay 0.217 against
+0.183 s and c2 4.05 against 3.87; that row rests on one steady flight. The lookup at 0.382
+now interpolates to c1 0.140.
