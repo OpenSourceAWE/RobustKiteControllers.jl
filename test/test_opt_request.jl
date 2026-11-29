@@ -38,6 +38,9 @@ set_depower_conversion!(l_dp -> (l_dp - 0.2) / 5)
         # One-sided: flat below the reference wind, a ramp above it.
         @test depower_seed(tos, 5.0) == 1.8
         @test depower_seed(tos, 9.0) ≈ 2.0
+        # Rounded: 1.7 + 0.25 (8 - 7.4) is one ulp below 1.85 unrounded, and the caches key on it.
+        @test depower_seed(TrajOptSettings(tos; input_depower = 1.7, input_depower_per_wind = 0.25,
+                                           input_depower_wind_ref = 7.4), 8.0) === 1.85
         # The soft cap clamps short of AWETrim's own bound, silently: it is calibrated.
         capped = TrajOptSettings(tos; input_depower_seed_max = 1.9)
         @test (@test_logs depower_seed(capped, 12.0)) == 1.9

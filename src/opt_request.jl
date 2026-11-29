@@ -43,7 +43,9 @@ const DEPOWER_SEED_BOUNDS = (1.7, 2.6)
 The power-tape length `l_dp` [m] a request STARTS from, `tos.seed.input_depower` plus
 `tos.seed.input_depower_per_wind` per m/s of wind above `tos.seed.input_depower_wind_ref`,
 clamped to [`DEPOWER_SEED_BOUNDS`](@ref) and, below that, to
-`tos.seed.input_depower_seed_max` when it is set.
+`tos.seed.input_depower_seed_max` when it is set. Rounded to 1 µm, so the same seed is the
+same `Float64` however the ramp's reference is written, and the optimizer caches, which key on
+the exact request, keep hitting.
 
 A seed landing exactly on `DEPOWER_SEED_BOUNDS`' hard ceiling is itself a
 failure mode, not just a value: measured 2026-08-20 at 150 m / 10 m/s, the ramp
@@ -70,8 +72,9 @@ largest seed known to converge (7.0 m/s, that scan) and 1.85 m is what 8 m/s was
 first solved with. A third measured wind should replace it rather than extend it.
 """
 function depower_seed(tos, wind_speed)
-    seed = tos.seed.input_depower +
-           tos.seed.input_depower_per_wind * max(0.0, wind_speed - tos.seed.input_depower_wind_ref)
+    seed = round(tos.seed.input_depower +
+                 tos.seed.input_depower_per_wind * max(0.0, wind_speed - tos.seed.input_depower_wind_ref);
+                 digits = 6)
     lo, hi = DEPOWER_SEED_BOUNDS
     soft_hi = tos.seed.input_depower_seed_max > 0 ? min(hi, tos.seed.input_depower_seed_max) : hi
     clamped = clamp(seed, lo, soft_hi)
