@@ -59,7 +59,7 @@ function score_log(setup, st::RunState)
                        min_span_frac = fcs.run.min_span_frac, require_final = true,
                        max_force = project_set.max_force, cross_track = d_raw_log,
                        # A parking kite leaves the path on purpose: the pattern ends where it parks.
-                       t_end = something(RobustKiteControllers.park_start_time(fcs, sl), Inf))
+                       t_end = something(RobustKiteControllers.park_start_time(fcs, sl; v_wind = project_set.v_wind), Inf))
     st.fig8m = fig8m
     # A run that stopped before the metrics window scores nothing, and every line
     # below dereferences `fig8m`. Say so, instead of a `FieldError` on `Nothing`.
@@ -743,7 +743,8 @@ function reelout_results(setup, st::RunState, timing)
     # A parking climb ends the reel-out power (and the power ratio) where it starts.
     reelout = reelout_block(scored.sl, setup.fcs, setup.l_tether; stop_reason = st.stop_reason,
                             laps_reeled = st.fig8_idx_progress / st.n_path,
-                            t_end = something(RobustKiteControllers.park_start_time(setup.fcs, scored.sl), Inf))
+                            t_end = something(RobustKiteControllers.park_start_time(setup.fcs, scored.sl;
+                                                                              v_wind = setup.project_set.v_wind), Inf))
     summary["reelout"] = reelout.block
     power = power_comparison(setup, st, scored.sl, reelout.rp, reelout.p4)
     summary["traj_opt"] = traj_opt_block(setup, st, power.block, feasibility_block(setup, st), scored)

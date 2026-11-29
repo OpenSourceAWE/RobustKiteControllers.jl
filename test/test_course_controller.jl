@@ -278,5 +278,35 @@ import KiteUtils: wrap2pi
         @test rel_depower == ccs.depower_setpoint
         @test phase == 4   # dmin = 0.0 < fig8_d_gate advances 3 -> 4 immediately
     end
+
+    @testset "park_ramp" begin
+        ccs = CourseControllerSettings(; dt = 0.02, heading_p = 1.0, heading_i = false,
+                                       heading_d = false, max_steering = 1.0, entry_gain = 1.0,
+                                       park_final = true, park_ramp_time = 4.0)
+        cc = CourseController(ccs)
+        set_phase!(cc, 4)
+        step(t; park = false) = calc_steering(cc, deg2rad(-60.0), deg2rad(-60.0), deg2rad(-60.0) - π;
+            t, elevation = deg2rad(30.0), v_kite = 20.0, v_app = 20.0, dmin = 0.0, tangent = 0.0, park)
+        step(0.0)
+        @test cc.chi_cmd ≈ deg2rad(-60.0)
+        step(1.0; park = true)
+        @test cc.chi_cmd ≈ deg2rad(-60.0)   # bumpless: parking starts from the course in force
+        step(3.0; park = true)
+        @test cc.chi_cmd ≈ deg2rad(-30.0)
+        step(5.0; park = true)
+        @test cc.chi_cmd ≈ 0.0 atol = 1e-12
+        step(6.0)                           # parking drops out: back on the path
+        @test cc.chi_cmd ≈ deg2rad(-60.0)
+        @test isnan(cc.park_t0)
+        step(7.0; park = true)              # parks again: ramps from the path, no step to 0
+        @test cc.chi_cmd ≈ deg2rad(-60.0)
+        step(9.0; park = true)
+        @test cc.chi_cmd ≈ deg2rad(-30.0)
+        cc0 = CourseController(CourseControllerSettings(; dt = 0.02, park_final = true))
+        set_phase!(cc0, 4)
+        calc_steering(cc0, deg2rad(-60.0), 0.0, 0.0; t = 0.0, elevation = 0.5, v_kite = 20.0,
+                      v_app = 20.0, dmin = 0.0, tangent = 0.0, park = true)
+        @test cc0.chi_cmd == 0.0   # park_ramp_time = 0 keeps the step
+    end
 end
 nothing

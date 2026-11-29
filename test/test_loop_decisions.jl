@@ -9,7 +9,7 @@ using Test
 using RobustKiteControllers
 import RobustKiteControllers: loop_gain_scale, feedforward_step, blended_depower, stop_depower,
     final_force_extra, lift_should_start, lap_index_step, reelout_release, reelout_command,
-    soft_stop_speed
+    soft_stop_speed, park_should_start
 
 @testset verbose = true "loop_decisions" begin
     fcs = FC_Settings(; depower_final = 0.35, depower_final_max = 0.42, depower_final_f_gain = 1e-5,
@@ -109,6 +109,15 @@ import RobustKiteControllers: loop_gain_scale, feedforward_step, blended_depower
         @test soft_stop_speed(2.0, 10.0, 10.0, 4.0) == 2.0
         @test soft_stop_speed(2.0, 12.0, 10.0, 4.0) ≈ 1.0
         @test soft_stop_speed(2.0, 15.0, 10.0, 4.0) == 0.0
+    end
+
+    @testset "park_should_start" begin
+        f = FC_Settings(fcs; park_final = true, park_lead = 6.0, park_lead_wind_min = 4.0)
+        @test park_should_start(f, 4, 1.5, 372.0; v_wind = 5.0)    # 8 m left, 9 m of lead
+        @test !park_should_start(f, 4, 1.5, 372.0; v_wind = 3.5)   # lead off below 4 m/s
+        @test park_should_start(f, 5, 0.0, 380.0; v_wind = 3.5)    # phase 5 parks at any wind
+        @test !park_should_start(f, 4, 1.5, 360.0; v_wind = 5.0)
+        @test !park_should_start(FC_Settings(f; park_final = false), 5, 0.0, 380.0; v_wind = 5.0)
     end
 end
 nothing

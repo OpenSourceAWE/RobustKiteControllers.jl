@@ -6455,3 +6455,40 @@ With V3Kite's linear tape map and the new AWETrim the Maasvlakte scenarios flew 
 The -0.013 step gives d ln P / d rel_depower ~ -16. At -0.018: depower 0.268/0.268/0.287,
 measured 1962/11692/23126 W. The peak phase-4 force at 10 m/s rose from 7228 to 7735 N,
 above the 7200 N `f_high`; the other wind speeds were not re-flown.
+
+## 2026-11-29 — All scenarios against AWETrim's 2026-11-05 LEI-V3 ROM; parking ramp
+
+`build_all_scenarios.jl` re-flew all 23 scenarios (11 Maasvlakte, 150 m; 12 Cabauw) at
+aac9013 plus the uncommitted parking changes (dirty tree): the 2026-11-05 ROM with its depower offset,
+seed band and startup wind ramp (caaa5f9), the 180 m high-wind start length (53a3fca), the
+KCU's steering limits sent to the optimizer (f218723), and in `fc_settings_reelout.yaml`
+`park_ramp_time` 4 s (the parking course ramps to 0 instead of stepping, which saturated the
+steering) and `park_lead_wind_min` 4 m/s (no early climb below it; it stalled at 3.5 m/s).
+All 23 passed all 10 criteria with no startup ladder. Against the 2026-11-07 scenarios:
+
+| site | v_wind | mean power old / new [W] | min power old / new [W] | ratio | v_ro mean / max | rms d [deg] | margin |
+|--|--:|--|--|--:|--|--|--:|
+| Maasvlakte | 3.5 | 1887 / 2016 | 819 / 1239 | 0.96 | 1.48 / 1.78 | 0.47 / 0.61 | 1.43 |
+| Maasvlakte | 5 | 6178 / 6868 | 2804 / 4960 | 1.06 | 2.24 / 2.42 | 0.63 / 0.61 | 1.33 |
+| Maasvlakte | 7 | 17734 / 19482 | 9493 / 15245 | 1.03 | 3.24 / 3.48 | 0.77 / 0.77 | 1.39 |
+| Maasvlakte | 8 | 20711 / 24360 | 10578 / 19813 | 1.01 | 3.47 / 3.51 | 0.84 / 0.78 | 1.54 |
+| Maasvlakte | 9 | 18731 / 23302 | 7938 / 17964 | 0.97 | 3.44 / 3.51 | 0.80 / 0.87 | 1.23 |
+| Maasvlakte | 11 | 17631 / 20894 | 8008 / 15402 | 0.91 | 3.32 / 3.51 | 0.80 / 0.95 | 0.95 |
+| Cabauw | 3 | 4199 / 4612 | 2615 / 3183 | 1.02 | 1.95 / 2.27 | 0.51 / 0.47 | 1.80 |
+| Cabauw | 5.5 | 21735 / 24840 | 13253 / 21491 | 1.05 | 3.49 / 3.50 | 0.82 / 0.84 | 1.48 |
+| Cabauw | 7 | 20124 / 22283 | 10863 / 18749 | 0.96 | 3.41 / 3.50 | 1.18 / 1.01 | 1.28 |
+| Cabauw | 8 | 18057 / 21308 | 9826 / 18014 | 0.94 | 3.35 / 3.47 | 1.17 / 1.03 | 1.02 |
+| Cabauw | 10 | 15283 / 19093 | 6290 / 14287 | 0.87 | 3.20 / 3.36 | 1.29 / 1.27 | — |
+
+Mean power rose at every wind speed, by 17-33 % from 8 m/s up. The lap's power dip nearly
+vanished: min/mean power is now 0.61-0.87 instead of 0.41-0.62. The power ratio is 0.96-1.06 up to 7 m/s
+and falls to 0.87-0.91 at the top winds. Power now levels off at ~24 kW, from 5.5 m/s at Cabauw and
+8 m/s at Maasvlakte, where the mean reel-out speed is 3.41-3.49 m/s against the 3.5 m/s
+limit: the winch speed limit, not the pattern, caps it. The low winds reel out faster at
+lower force (Cabauw 3: 1.95 m/s at 2350 N, was 1.19 m/s at 3513 N), so they reach the end
+length sooner (Maasvlakte 3.5 m/s: 208 instead of 308 s simulated). The startup path's
+curvature margin ("flew margin") falls with the wind: 1.8 at Cabauw 3, ~1.0 at Cabauw 8-9,
+0.95 at Maasvlakte 11, the only one below 1; Cabauw 10 logged none.
+
+`cabauw/v05.75_2`, `v05.75_3` and `v10_2` are not in the build list and still hold
+2026-11-07 runs.

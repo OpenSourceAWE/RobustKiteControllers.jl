@@ -239,6 +239,17 @@ $(TYPEDFIELDS)
     left the power zone before the stopped winch lets the force jump; 0 = at phase 5
     """
     park_lead = 0.0
+    """
+    Mean wind speed [m/s] at the project's reference height below which `park_lead` is
+    off and the kite parks only from phase 5: a climb while the winch still reels out
+    stalls a low-wind kite; 0 = always on
+    """
+    park_lead_wind_min = 0.0
+    """
+    Seconds over which the parking course ramps from the course in force to straight up,
+    instead of stepping to it, so the turn does not saturate the steering; 0 = step
+    """
+    park_ramp_time = 0.0
 
     # ---- Phase-5 path lift -----------------------------------------------------
     "Path lift [deg] from the reel-out stop latch on"

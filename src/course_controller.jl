@@ -96,6 +96,11 @@ $(TYPEDFIELDS)
     depower_blend_time = 4.0
     "Phase 5 commands course 0 (straight up) instead of the path: parks the kite"
     park_final::Bool = false
+    """
+    Seconds over which the parking course ramps from the course in force to 0
+    instead of stepping to it; 0 = step
+    """
+    park_ramp_time = 0.0
 end
 
 """
@@ -122,7 +127,7 @@ function CourseControllerSettings(fcs::FC_Settings; dt)
         fig8_d_gate = fcs.course.fig8_d_gate,
         depower_setpoint = fcs.course.depower_setpoint, entry_depower = fcs.course.entry_depower,
         depower_final = fcs.reelout.depower_final, depower_blend_time = fcs.course.depower_blend_time,
-        park_final = fcs.reelout.park_final)
+        park_final = fcs.reelout.park_final, park_ramp_time = fcs.reelout.park_ramp_time)
 end
 
 """
@@ -176,13 +181,17 @@ mutable struct CourseController
     depower_cmd::Float64
     "[-] feed-forward steering added to the PID output in the last `calc_steering` call"
     u_ff::Float64
+    "[s] sim time the current parking began, `NaN` while not parking, so each new start ramps afresh"
+    park_t0::Float64
+    "[rad] course in force when the parking began, the start of the ramp to 0"
+    park_chi0::Float64
 end
 
 function CourseController(ccs::CourseControllerSettings)
     pid = DiscretePID(; K = ccs.heading_p, Ti = ccs.heading_i, Td = ccs.heading_d,
                       N = ccs.heading_d_n, Ts = ccs.dt,
                       umin = -ccs.max_steering, umax = ccs.max_steering)
-    CourseController(ccs, pid, 0, NaN, 0, 0.0, 0.0, 0.0, 0.0, 0.0, NaN, NaN, NaN, NaN, 0.0)
+    CourseController(ccs, pid, 0, NaN, 0, 0.0, 0.0, 0.0, 0.0, 0.0, NaN, NaN, NaN, NaN, 0.0, NaN, 0.0)
 end
 
 """
@@ -294,10 +303,17 @@ function calc_steering(cc::CourseController, chi_set, heading, course;
     # Parking: straight up, out of the power zone; the path's feedforward does not apply.
     parking = park || (phase == 5 && ccs.park_final)
     if parking
-        chi_cmd = 0.0
+        if isnan(cc.park_t0)
+            cc.park_t0 = t
+            cc.park_chi0 = cc.chi_cmd
+        end
+        # A step to 0 from a sideways heading saturates the steering and stalls a low-wind kite.
+        w_park = ccs.park_ramp_time > 0 ? clamp((t - cc.park_t0) / ccs.park_ramp_time, 0.0, 1.0) : 1.0
+        chi_cmd = wrap2pi(cc.park_chi0 - w_park * wrap2pi(cc.park_chi0))
     elseif phase >= 4
         chi_cmd = wrap2pi(chi_cmd - chi_ff)
     end
+    parking || (cc.park_t0 = NaN)
     cc.chi_cmd = chi_cmd
     cc.w_lim = w_lim
     w_course = if ccs.fig8_pure_course && phase >= 3
