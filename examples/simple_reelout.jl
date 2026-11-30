@@ -325,7 +325,7 @@ try
             v_kite, v_app = Float64(s.sys_state.v_app),
             dmin, tangent = path_tangent(fec),
             park = RobustKiteControllers.park_should_start(fcs, cc.phase,
-                       Float64(s.sys_state.v_reelout[1]), l_set))
+                       Float64(s.sys_state.v_reelout[1]), l_set; v_wind = project_set.v_wind))
         phase_before == 2 && phase == 3 && (global transition_start = t)
         # Separate from the ladder inside calc_steering so it can fire the SAME
         # step as a 3->4 transition: reel-out finishing does not wait for settling.
@@ -545,7 +545,7 @@ fig8m = print_fig8_metrics(sl; t_start = fcs.course.park_time, settle_time = fcs
                    min_span_frac = fcs.run.min_span_frac, require_final = true,
                    max_force = project_set.max_force,
                    # A parking kite leaves the path on purpose: the pattern ends where it parks.
-                   t_end = something(RobustKiteControllers.park_start_time(fcs, sl), Inf))
+                   t_end = something(RobustKiteControllers.park_start_time(fcs, sl; v_wind = project_set.v_wind), Inf))
 
 summary = OrderedDict{String, Any}()
 # The FIRST key of the file, the same words the console logs as "Success criteria:
@@ -563,7 +563,7 @@ fig8m === nothing ||
 # The window's mean and peak force and power too.
 reelout_sections = reelout_block(sl, fcs, l_tether; stop_reason,
                                  laps_reeled = fig8_idx_progress / n_path, window_means = true,
-                                 t_end = something(RobustKiteControllers.park_start_time(fcs, sl), Inf))
+                                 t_end = something(RobustKiteControllers.park_start_time(fcs, sl; v_wind = project_set.v_wind), Inf))
 rp = reelout_sections.rp
 summary["reelout"] = reelout_sections.block
 performance_section = performance_block(t_sim, t_wall, s.dt, fcs.run.vsm_interval)

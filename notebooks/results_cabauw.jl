@@ -2,13 +2,27 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 
 #%% web id=intro
 @web(html"""
+<div class="intro-wrap">
+<a id="site-switch" class="site-switch" href="../index.html">&larr; Maasvlakte results</a>
 <div class="md">
 <h1 class="intro-title">Simulation Results Reel-Out testing at Cabauw, NL</h1>
+</div>
 </div>
 """,
 css"""
 /* the export's auto-generated doc header duplicates this cell's own title — this IS the title */
 .exp-titleblock { display: none; }
+.intro-wrap { display: flex; flex-direction: column; }
+.site-switch {
+  align-self: flex-end; padding: .3rem .8rem; border: 1px solid currentColor;
+  border-radius: 6px; color: inherit; font-size: .9rem; text-decoration: none; opacity: .8;
+}
+.site-switch:hover { opacity: 1; }
+""",
+js"""
+// The exported page links its sibling page; the live notebook links the other notebook.
+const sw = document.getElementById("site-switch");
+if (sw && window.Slate && Slate.isLive()) sw.href = "/n/results";
 """)
 
 #%% code id=columns_bind

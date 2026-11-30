@@ -2,8 +2,11 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 
 #%% web id=intro
 @web(html"""
+<div class="intro-wrap">
+<a id="site-switch" class="site-switch" href="cabauw/index.html">Cabauw results &rarr;</a>
 <div class="md">
 <h1 class="intro-title">Simulation Results Reel-Out testing at Maasvlakte, NL</h1>
+</div>
 </div>
 <div class="video-frame">
   <img id="video-poster" class="video-poster" src="/n/results/asset/notebooks/images/reelout_thumb.jpg"
@@ -15,6 +18,12 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 css"""
 /* the export's auto-generated doc header duplicates this cell's own title — this IS the title */
 .exp-titleblock { display: none; }
+.intro-wrap { display: flex; flex-direction: column; }
+.site-switch {
+  align-self: flex-end; padding: .3rem .8rem; border: 1px solid currentColor;
+  border-radius: 6px; color: inherit; font-size: .9rem; text-decoration: none; opacity: .8;
+}
+.site-switch:hover { opacity: 1; }
 .video-frame { position: relative; width: 100%; max-width: 800px; margin: 1rem auto 0; }
 .video-poster { display: block; width: 100%; height: auto; border-radius: 6px; cursor: pointer; }
 .video-poster[hidden] { display: none; }
@@ -28,6 +37,9 @@ css"""
 #reelout-video[hidden] { display: none; }
 """,
 js"""
+// The exported page links its sibling page; the live notebook links the other notebook.
+const sw = document.getElementById("site-switch");
+if (sw && window.Slate && Slate.isLive()) sw.href = "/n/results_cabauw";
 const poster = document.getElementById("video-poster");
 const overlay = document.getElementById("play-overlay");
 const vid = document.getElementById("reelout-video");
@@ -129,7 +141,7 @@ The average mechanical power during reel-out, the force, and the speed are shown
 
 #%% md id=wind_speed_hint
 @md"""
-The optimal trajectory of the kite, the shape of the figure of eight, depends on the tether length and on the wind speed. Below, use the slider to adjust the ground wind speed, and see the shape of the desired and actual trajectory the kite flies. For each figure-of-eight, the AWETrim quasi-static optimizer calculated the optimal trajectory.
+The optimal trajectory of the kite, the shape of the figure of eight, depends on the tether length and on the wind speed. Below, use the slider to adjust the ground wind speed, and see the shape of the desired and actual trajectory the kite flies. For each figure-of-eight, the AWETrim quasi-static optimizer calculated the optimal trajectory. The lowest wind speed flown is 3.5 m/s, shown at the slider's lowest position.
 """
 
 #%% code id=wind_speed_bind
@@ -138,7 +150,7 @@ The optimal trajectory of the kite, the shape of the figure of eight, depends on
 #%% web id=pattern_plot controls=wind_speed
 @web(html"""
 <div id="pattern">
-  <img data-v="3" src="/n/results/asset/notebooks/images/maasvlakte/pattern_v03.png" alt="flight pattern, 3 m/s">
+  <img data-v="3" src="/n/results/asset/notebooks/images/maasvlakte/pattern_v03.5.png" alt="flight pattern, 3.5 m/s">
   <img data-v="4" src="/n/results/asset/notebooks/images/maasvlakte/pattern_v04.png" alt="flight pattern, 4 m/s">
   <img data-v="5" src="/n/results/asset/notebooks/images/maasvlakte/pattern_v05.png" alt="flight pattern, 5 m/s">
   <img data-v="6" src="/n/results/asset/notebooks/images/maasvlakte/pattern_v06.png" alt="flight pattern, 6 m/s">
@@ -168,7 +180,7 @@ function wire() {
   // it unless the control is wired through Slate.replay.wire, and this one is wired by hand instead.
   const relabel = (h, v) => {
     const ro = h.parentElement && h.parentElement.querySelector(".exp-ctl-val");
-    ro && (ro.textContent = v + " m/s");
+    ro && (ro.textContent = (Number(v) === 3 ? "3.5" : v) + " m/s");
   };
   // Keep every copy's handle position and readout in sync, not just the one the reader moved.
   const sync = v => hosts.forEach(h => { h.value = v; relabel(h, v); });
@@ -184,7 +196,7 @@ document.readyState === "loading" ?
 
 #%% md id=path3d_hint
 @md"""
-The same run in 3D: the flown path in the world frame, coloured by the mechanical winch power, with the ground track underneath and the straight line to the ground station. Drag to rotate, scroll to zoom. Note that at 3 m/s no run was performed and the run at 3.5 m/s is shown instead.
+The same run in 3D: the flown path in the world frame, coloured by the mechanical winch power, with the ground track underneath and the straight line to the ground station. Drag to rotate, scroll to zoom.
 """
 
 #%% web id=path3d_plot controls=wind_speed
@@ -227,7 +239,7 @@ function wire() {
   // the " m/s" pattern_plot's sync just restored.
   const relabel = (h, v) => {
     const ro = h.parentElement && h.parentElement.querySelector(".exp-ctl-val");
-    ro && (ro.textContent = v + " m/s");
+    ro && (ro.textContent = (Number(v) === 3 ? "3.5" : v) + " m/s");
   };
   Slate.replay.hosts("wind_speed").forEach(h => {
     Slate.replay.enable(h, true);
@@ -249,7 +261,7 @@ state machine over the whole run. The first subplot, `d ', shows the distance be
 #%% web id=time_series_plot controls=wind_speed
 @web(html"""
 <div id="time_series">
-  <img data-v="3" src="/n/results/asset/notebooks/images/maasvlakte/time_series_v03.png" alt="time series, 3 m/s">
+  <img data-v="3" src="/n/results/asset/notebooks/images/maasvlakte/time_series_v03.5.png" alt="time series, 3.5 m/s">
   <img data-v="4" src="/n/results/asset/notebooks/images/maasvlakte/time_series_v04.png" alt="time series, 4 m/s">
   <img data-v="5" src="/n/results/asset/notebooks/images/maasvlakte/time_series_v05.png" alt="time series, 5 m/s">
   <img data-v="6" src="/n/results/asset/notebooks/images/maasvlakte/time_series_v06.png" alt="time series, 6 m/s">
@@ -277,7 +289,7 @@ function wire() {
   // the " m/s" pattern_plot's sync just restored.
   const relabel = (h, v) => {
     const ro = h.parentElement && h.parentElement.querySelector(".exp-ctl-val");
-    ro && (ro.textContent = v + " m/s");
+    ro && (ro.textContent = (Number(v) === 3 ? "3.5" : v) + " m/s");
   };
   Slate.replay.hosts("wind_speed").forEach(h => {
     Slate.replay.enable(h, true);
@@ -298,7 +310,7 @@ mechanical power over the whole run, and the cumulative mechanical energy.
 #%% web id=power_plot controls=wind_speed
 @web(html"""
 <div id="power">
-  <img data-v="3" src="/n/results/asset/notebooks/images/maasvlakte/power_v03.png" alt="power, 3 m/s">
+  <img data-v="3" src="/n/results/asset/notebooks/images/maasvlakte/power_v03.5.png" alt="power, 3.5 m/s">
   <img data-v="4" src="/n/results/asset/notebooks/images/maasvlakte/power_v04.png" alt="power, 4 m/s">
   <img data-v="5" src="/n/results/asset/notebooks/images/maasvlakte/power_v05.png" alt="power, 5 m/s">
   <img data-v="6" src="/n/results/asset/notebooks/images/maasvlakte/power_v06.png" alt="power, 6 m/s">
@@ -326,7 +338,7 @@ function wire() {
   // the " m/s" pattern_plot's sync just restored.
   const relabel = (h, v) => {
     const ro = h.parentElement && h.parentElement.querySelector(".exp-ctl-val");
-    ro && (ro.textContent = v + " m/s");
+    ro && (ro.textContent = (Number(v) === 3 ? "3.5" : v) + " m/s");
   };
   Slate.replay.hosts("wind_speed").forEach(h => {
     Slate.replay.enable(h, true);
@@ -348,7 +360,7 @@ kite speed over the whole run.
 #%% web id=aerodynamics_plot controls=wind_speed
 @web(html"""
 <div id="aerodynamics">
-  <img data-v="3" src="/n/results/asset/notebooks/images/maasvlakte/aerodynamics_v03.png" alt="aerodynamics, 3 m/s">
+  <img data-v="3" src="/n/results/asset/notebooks/images/maasvlakte/aerodynamics_v03.5.png" alt="aerodynamics, 3.5 m/s">
   <img data-v="4" src="/n/results/asset/notebooks/images/maasvlakte/aerodynamics_v04.png" alt="aerodynamics, 4 m/s">
   <img data-v="5" src="/n/results/asset/notebooks/images/maasvlakte/aerodynamics_v05.png" alt="aerodynamics, 5 m/s">
   <img data-v="6" src="/n/results/asset/notebooks/images/maasvlakte/aerodynamics_v06.png" alt="aerodynamics, 6 m/s">
@@ -376,7 +388,7 @@ function wire() {
   // the " m/s" pattern_plot's sync just restored.
   const relabel = (h, v) => {
     const ro = h.parentElement && h.parentElement.querySelector(".exp-ctl-val");
-    ro && (ro.textContent = v + " m/s");
+    ro && (ro.textContent = (Number(v) === 3 ? "3.5" : v) + " m/s");
   };
   Slate.replay.hosts("wind_speed").forEach(h => {
     Slate.replay.enable(h, true);

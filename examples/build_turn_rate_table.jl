@@ -48,7 +48,8 @@ the definitions, which is how the plotting scripts that fly the same flights use
 The whole grid took about 12 minutes (six depowers, 1/90 s time step, VSM interval 10,
 2026-10-02), with a settling-cache miss on every new depower. The grid ends at 0.40: with the
 amplitudes 0.10 – 0.15 of `FLIGHT_SETTINGS_HIGH` one flight stays airborne there; with
-0.075 – 0.125 none did (2026-09-29, 2026-10-02 and 2026-10-06). Afterwards the table is reloaded into the running session, so
+0.075 – 0.125 none did (2026-09-29, 2026-10-02 and 2026-10-06). Without wing drag none
+of them does either; 0.40 flies `FLIGHT_SETTINGS_FULL` (2026-11-29). Afterwards the table is reloaded into the running session, so
 `test/test_fig8_controller.jl` can be re-run without restarting.
 """
 
@@ -148,8 +149,22 @@ const FLIGHT_SETTINGS_HIGH = [(a = 0.100, az_reverse = 30.0, el_hold_tilt = 45.0
                               (a = 0.125, az_reverse = 30.0, el_hold_tilt = 25.0),
                               (a = 0.150, az_reverse = 30.0, el_hold_tilt = 15.0)]
 
-"The relay flights flown at `depower`: `FLIGHT_SETTINGS`, from `HIGH_DEPOWER` on `FLIGHT_SETTINGS_HIGH`."
-flight_settings(depower) = depower >= HIGH_DEPOWER - 1e-9 ? FLIGHT_SETTINGS_HIGH : FLIGHT_SETTINGS
+# From `FULL_DEPOWER` on, gravity turns the slow kite (v_a ~15 m/s) down faster than 0.15
+# turns it back, at any wind: these relay about a climbing heading with more amplitude.
+const FULL_DEPOWER = 0.40
+const FLIGHT_SETTINGS_FULL = [(a = 0.200, az_reverse = 30.0, el_hold_tilt = 25.0, heading_center = 60.0),
+                              (a = 0.250, az_reverse = 30.0, el_hold_tilt = 25.0, heading_center = 60.0),
+                              (a = 0.200, az_reverse = 30.0, el_hold_tilt = 25.0, heading_center = 75.0)]
+
+"""
+    flight_settings(depower) -> Vector{NamedTuple}
+
+The relay flights flown at `depower`: `FLIGHT_SETTINGS`, from `HIGH_DEPOWER` on
+`FLIGHT_SETTINGS_HIGH`, from `FULL_DEPOWER` on `FLIGHT_SETTINGS_FULL`. A flight without
+`heading_center` relays about `HEADING_CENTER`.
+"""
+flight_settings(depower) = depower >= FULL_DEPOWER - 1e-9 ? FLIGHT_SETTINGS_FULL :
+                           depower >= HIGH_DEPOWER - 1e-9 ? FLIGHT_SETTINGS_HIGH : FLIGHT_SETTINGS
 # `G` mask of `identify_turn_rate_law`, below the smallest amplitude.
 const MIN_STEERING_FIT = 0.025
 
@@ -333,8 +348,10 @@ identification and delay-lag fit, and `v_τ/v_a` in the window. `joint` is
 """
 function _fly_low_flights(depower; v_wind::Real = V_WIND, v_reelout::Real = 0.0)
     flights = NamedTuple[]
-    for (; a, az_reverse, el_hold_tilt) in flight_settings(depower)
-        r = _fly_relay(depower, a; az_reverse, el_hold_tilt, v_wind, v_reelout)
+    for fs in flight_settings(depower)
+        (; a, az_reverse, el_hold_tilt) = fs
+        r = _fly_relay(depower, a; az_reverse, el_hold_tilt, v_wind, v_reelout,
+                       heading_center = get(fs, :heading_center, HEADING_CENTER))
         label = @sprintf("Amplitude %.3f", a)
         w = _fit_window(r.sl; label)
         isnothing(w) && continue

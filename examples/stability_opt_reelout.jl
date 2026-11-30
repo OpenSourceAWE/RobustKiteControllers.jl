@@ -183,7 +183,7 @@ sl = load_log(log_name; path = output_path).syslog
 # On the path only: the guidance is linear for a cross-track error below the attractor's arc distance.
 # Not while parking: the climb flies a fixed course of 0 without the guidance, so L_g does not apply;
 # it starts `park_lead` seconds before the reel-out ends, still in phase 4.
-t_park = something(RobustKiteControllers.park_start_time(fcs, sl), Inf)
+t_park = something(RobustKiteControllers.park_start_time(fcs, sl; v_wind = SET.v_wind), Inf)
 in_pattern = findall(i -> 3 <= sl.sys_state[i] <= 5 && sl.var_01[i] <= fcs.pattern.attractor_dist &&
                           sl.time[i] < t_park, eachindex(sl.sys_state))
 isempty(in_pattern) && error("$log_name.arrow never reached the path in phases 3-5.")

@@ -105,6 +105,8 @@ fc_settings:
     depower_final_f_gain_stop: 1.0e-4 # Same during the soft-stop ramp: 0.35 -> 0.40 in 3 s [1/(N s)]
     park_final:         true     # Phase 5 steers straight up (course 0), out of the power zone [-]
     park_lead:          6.0      # Parking climb starts this long before reel-out ends [s]
+    park_lead_wind_min: 4.0      # Below this mean wind park_lead is off; the early climb stalls at 3.5 m/s (2026-11-29) [m/s]
+    park_ramp_time:     4.0      # Parking course ramps from the course in force to 0 over this time; 0 = step [s]
     el_offset_final:     1.0     # Extra lift of the path once reel-out ends       [deg]
     el_offset_lead:      8.0     # How early the lift starts; gets it past the phase-5 gate [s]
     final_margin_min:    1.5     # Phase-5 path below this curvature margin falls back; 0 = off [-]
@@ -123,6 +125,11 @@ fc_settings:
     low_wind_speeds:          [4.51, 5.15, 5.80, 6.40]   # Wind speed at low_wind_height, ascending [m/s]
     low_wind_l_tether:        [195.0, 195.0, 195.0, 150.0] # Tether length reel-out starts at; less guidance phase lag [m]
     low_wind_guess_el_center: [25.0, 27.0, 27.0, 29.0]   # Startup guess; 29° at 195 m lands in a 470 W optimum [deg]
+    # At and above high_wind_speed (same height) reel-out starts at high_wind_l_tether; 0.0 = off.
+    # On AWETrim's 2026-11-05 ROM Cabauw 10 m/s (19.3 at 100 m) has no feasible startup path at
+    # 150 m and flies from 180 m (2026-11-08); Cabauw 7 (13.5) and Maasvlakte 10 (12.9) fly at 150.
+    high_wind_speed:          16.0                       # [m/s] at low_wind_height
+    high_wind_l_tether:       180.0                      # [m]
 
   run:  # simulation conditions and pass criteria
     vsm_interval:       5        # Steps between VSM aero updates, 1 = tightest; at 10 the identification flights sink at depower 0.375 (2026-10-02) [-]

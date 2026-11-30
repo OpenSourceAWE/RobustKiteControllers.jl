@@ -14,9 +14,10 @@ commits and pushes it there. If no Slate server answers, it is started first wit
 this package; override with the `SIMRESULTS_REPO` environment variable. Does nothing beyond
 the export if `docs/index.html` comes out byte-identical to what is already committed.
 
-Before exporting, checks the served notebook's `/api/<id>/state` for 0 cells, any non-fresh
-cell after waiting up to 600 s for the run to finish, or a source file newer than what
-the server last loaded, and refuses to publish if so —
+Before exporting, waits up to 600 s until every code and web cell has been evaluated
+(`run_finished`), checks the served notebook's `/api/<id>/state` for 0
+cells, any non-fresh cell, or a source file newer than what the server last loaded, and
+refuses to publish if so, or if the export has no overview table —
 a notebook server that was reopened without re-running still answers requests but exports a
 near-empty stub page. Close and reopen the notebook, let it finish running, then publish again.
 
@@ -25,6 +26,7 @@ near-empty stub page. Close and reopen the notebook, let it finish running, then
 
 using Dates
 using Downloads
+using JSON3
 
 # `scenario_site`: the site of the active reel-out project.
 using RobustKiteControllers: scenario_site
@@ -96,6 +98,20 @@ if fetch_body(state_url) === nothing
         error("Could not open `$notebook` on the hub at $hub_url — reply: $reply")
 end
 
+"""
+    run_finished(state) -> Bool
+
+Whether every code and web cell of the notebook `state` (the JSON of `/api/<id>/state`) is
+fresh AND has been evaluated at least once: a notebook just opened on a fresh hub reports
+its cells fresh before any of them ran. `/run` does not re-evaluate fresh cells, so their
+evaluation time may well predate it.
+"""
+function run_finished(state)
+    cells = filter(c -> get(c, :kind, "") in ("code", "web"), JSON3.read(state).cells)
+    evals(c) = something(get(something(get(c, :stats, nothing), Dict()), :evals, nothing), 0)
+    return !isempty(cells) && all(c -> get(c, :state, "") == "fresh" && evals(c) >= 1, cells)
+end
+
 # Run all cells so every cell reports fresh (publish refuses stale notebooks).
 println("Running all cells of `$notebook` ...")
 post_json("$hub_url/api/$notebook/run", "")
@@ -106,10 +122,11 @@ cell_states_of(state) = [m.captures[1] for m in eachmatch(r"\"state\":\"(\w+)\""
 state = nothing
 for _ in 1:600
     global state = fetch_body(state_url)
-    state !== nothing && all(==("fresh"), cell_states_of(state)) &&
-        !isempty(cell_states_of(state)) && break
+    state !== nothing && run_finished(state) && break
     sleep(1)
 end
+state !== nothing && !run_finished(state) &&
+    error("Notebook `$notebook` did not finish its run within 600 s — not publishing.")
 state === nothing &&
     error("Could not reach the `$notebook` notebook at $state_url after opening it.")
 
@@ -127,6 +144,9 @@ occursin("\"src_stale\":true", state) &&
 
 # Produces EXPORT_OUTPUT_PATH and PATH3D_FILES.
 run_example(joinpath(@__DIR__, "export_html.jl"); notebook, hub_url, site = SITE)
+occursin("<table", read(EXPORT_OUTPUT_PATH, String)) ||
+    error("The export of `$notebook` has no overview table — the cells had not rendered. " *
+          "Not publishing; run all cells in the notebook and publish again.")
 
 git(args) = Cmd(`git $args`; dir = SIMRESULTS_REPO)
 

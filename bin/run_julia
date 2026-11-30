@@ -17,6 +17,7 @@ The script
   - uses all threads (-t auto) and, for Julia 1.10 and newer, --gcthreads=4,1
   - uses the system image bin/kps-image-<julia version>.so if it exists
     (create it with bin/create_sys_image)
+  - runs the juliaup channel $JULIA_CHANNEL (default 1.13), whatever the juliaup default is
   - loads Revise, if it is available (e.g. in the global environment), and then
     RobustKiteControllers
   - defines the functions
@@ -50,7 +51,8 @@ export JULIA_PKG_SERVER_REGISTRY_PREFERENCE=eager
 export MKL_NUM_THREADS=4
 export PLOT=1
 
-julia_version=$(julia --version | awk '{print($3)}')
+JULIA_CHANNEL="${JULIA_CHANNEL:-1.13}"
+julia_version=$(julia "+$JULIA_CHANNEL" --version | awk '{print($3)}')
 julia_major=$(echo "$julia_version" | sed -E 's/^([0-9]+\.[0-9]+).*/\1/')
 
 # A system image from another Julia version makes KaimonGate segfault (Kaimon.jl#104)
@@ -90,4 +92,4 @@ end'
 
 JULIA_ARGS+=(-i -e "$julia_init")
 
-exec julia "${JULIA_ARGS[@]}" "$@"
+exec julia "+$JULIA_CHANNEL" "${JULIA_ARGS[@]}" "$@"

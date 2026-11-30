@@ -32,8 +32,10 @@ function awetrim_depower_to_v3kite(l_dp, tos)
     return Float64(f(l_dp)) + tos.seed.depower_offset
 end
 
-"AWETrim's own bounds on `input_depower`, from `src/awetrim/utils/defaults.py` [m]."
-const DEPOWER_SEED_BOUNDS = (1.1, 2.3)
+"The ROM's depower band, `validity.input_depower` of AWETrim's
+`rom_config_aerostructural.yaml`, to which the server clips its `input_depower` box [m].
+Its powered end is 1.7 m since 2026-11-10: the 2025 flights stall already there."
+const DEPOWER_SEED_BOUNDS = (1.7, 2.6)
 
 """
     depower_seed(tos, wind_speed) -> Float64
@@ -41,7 +43,9 @@ const DEPOWER_SEED_BOUNDS = (1.1, 2.3)
 The power-tape length `l_dp` [m] a request STARTS from, `tos.seed.input_depower` plus
 `tos.seed.input_depower_per_wind` per m/s of wind above `tos.seed.input_depower_wind_ref`,
 clamped to [`DEPOWER_SEED_BOUNDS`](@ref) and, below that, to
-`tos.seed.input_depower_seed_max` when it is set.
+`tos.seed.input_depower_seed_max` when it is set. Rounded to 1 µm, so the same seed is the
+same `Float64` however the ramp's reference is written, and the optimizer caches, which key on
+the exact request, keep hitting.
 
 A seed landing exactly on `DEPOWER_SEED_BOUNDS`' hard ceiling is itself a
 failure mode, not just a value: measured 2026-08-20 at 150 m / 10 m/s, the ramp
@@ -68,8 +72,9 @@ largest seed known to converge (7.0 m/s, that scan) and 1.85 m is what 8 m/s was
 first solved with. A third measured wind should replace it rather than extend it.
 """
 function depower_seed(tos, wind_speed)
-    seed = tos.seed.input_depower +
-           tos.seed.input_depower_per_wind * max(0.0, wind_speed - tos.seed.input_depower_wind_ref)
+    seed = round(tos.seed.input_depower +
+                 tos.seed.input_depower_per_wind * max(0.0, wind_speed - tos.seed.input_depower_wind_ref);
+                 digits = 6)
     lo, hi = DEPOWER_SEED_BOUNDS
     soft_hi = tos.seed.input_depower_seed_max > 0 ? min(hi, tos.seed.input_depower_seed_max) : hi
     clamped = clamp(seed, lo, soft_hi)
@@ -194,6 +199,17 @@ function min_turn_radius_request(fcs, tos; scale = 1.0, c1 = nothing,
     isnothing(coeffs) && return nothing
     return scale * margin / (coeffs.c1 * fcs.course.max_steering)
 end
+
+"""
+    steering_limits_from(fcs, set) -> SteeringLimits
+
+The KCU as the optimizer must respect it: the course controller's command limit
+`fcs.course.max_steering` and the steering tape's rate limit `set.v_steering` [1/s] of
+the run's settings. Sent with every `/init`, so the server plans no turn the KCU cannot
+fly; its own box is the ROM's (0.357, 0.29 1/s on the LEI-V3).
+"""
+steering_limits_from(fcs, set) =
+    SteeringLimits(; max = Float64(fcs.course.max_steering), rate = Float64(set.v_steering))
 
 """
     request_constraints(tos, fcs, inflow, cap_wind, l_opt)
