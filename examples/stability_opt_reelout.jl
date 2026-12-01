@@ -63,8 +63,9 @@ gravity pole) are read from the last log of `simple_opt_reelout.jl` for the
 selected project, `output/<log_file>_opt.arrow` (or the folder given as the input
 `log_dir`, e.g. an archive): phases 3-5 while the kite is within `attractor_dist` of the path
 (where `atan(d/D) ≈ d/D` holds; the approach from far off is not linear), up to the start of
-the parking climb (`park_start_time`), which flies a fixed course without the guidance,
-binned on tether length. Each bin is checked at its lowest, median and highest
+the parking climb (`park_start_time`), which flies a fixed course without the guidance, or of
+the soft stop (`soft_stop_time`), where the reel-out decelerates and the depower ramps to
+`depower_final`, whichever comes first, binned on tether length. Each bin is checked at its lowest, median and highest
 `v_a`, each with the highest `ω_g` its samples within `WG_VA_BAND` of that
 `v_a` fly (`ω_g ∝ v_k`, so the bin's highest `ω_g` is flown at its highest
 `v_a`, not its lowest), and at its lowest and highest depower, both signs of
@@ -181,9 +182,9 @@ if isfile(summary_file)
 end
 sl = load_log(log_name; path = output_path).syslog
 # On the path only: the guidance is linear for a cross-track error below the attractor's arc distance.
-# Not while parking: the climb flies a fixed course of 0 without the guidance, so L_g does not apply;
-# it starts `park_lead` seconds before the reel-out ends, still in phase 4.
-t_park = something(RobustKiteControllers.park_start_time(fcs, sl; v_wind = SET.v_wind), Inf)
+# Not while parking or in the soft stop, where depower ramps to depower_final; whichever starts first.
+t_park = min(something(RobustKiteControllers.park_start_time(fcs, sl; v_wind = SET.v_wind), Inf),
+             something(RobustKiteControllers.soft_stop_time(fcs, sl), Inf))
 in_pattern = findall(i -> 3 <= sl.sys_state[i] <= 5 && sl.var_01[i] <= fcs.pattern.attractor_dist &&
                           sl.time[i] < t_park, eachindex(sl.sys_state))
 isempty(in_pattern) && error("$log_name.arrow never reached the path in phases 3-5.")

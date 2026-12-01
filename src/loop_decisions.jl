@@ -152,6 +152,26 @@ function park_start_time(fcs, sl; v_wind)
 end
 
 """
+    soft_stop_time(fcs, sl) -> Union{Float64, Nothing}
+
+The time [s] the soft stop of log `sl` latched: the first sample in phases 3-4 at which the
+logged length setpoint `var_10` leaves at most `fcs.reelout.reelout_softstop` seconds of
+reel-out at the logged speed setpoint `var_11`, the same test the loop latches on. From
+there the reel-out decelerates and the depower ramps toward `depower_final`. `nothing`
+when the run never latched, or `reelout_softstop` is off. A stop on the lap count
+(`n_fig_eight`) is not detected.
+"""
+function soft_stop_time(fcs, sl)
+    fcs.reelout.reelout_softstop > 0 || return nothing
+    i = findfirst(eachindex(sl.time)) do i
+        v_set = Float64(sl.var_11[i])
+        3 <= sl.sys_state[i] <= 4 && v_set > 0 &&
+            fcs.reelout.reelout_l_max - Float64(sl.var_10[i]) <= v_set * fcs.reelout.reelout_softstop
+    end
+    return isnothing(i) ? nothing : Float64(sl.time[i])
+end
+
+"""
     lap_index_step(last_idx, idx_prev, n_path) -> Int
 
 Points the closest path point Q moved since the last step, unwrapped across the `mod1` wrap of
