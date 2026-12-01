@@ -83,7 +83,7 @@ approach mode and no controller switching.
 **The lead.** `attractor_distance` buys phase lead against the steering dead time, but too much
 lead cuts the corners of the pattern. In the reel-out runs it is not a fixed number:
 `attractor_distance(fcs, v_app, L)` ([`src/fc_settings.jl`](https://github.com/OpenSourceAWE/RobustKiteControllers.jl/blob/main/src/fc_settings.jl)) sets it each
-step to the arc flown in `attractor_lead_time` (1.05 s), `rad2deg(t·v_app/L)`. The arc is
+step to the arc flown in `attractor_lead_time` (1.19 s), `rad2deg(t·v_app/L)`. The arc is
 clamped to `[floor, 2·floor]`. The floor ([`attractor_floor`](@ref RobustKiteControllers.attractor_floor)) is `attractor_dist` scaled by
 `attractor_dist_ref_length/L`, a fixed arc *length* of 25.3 m (8.35° at 175 m), so the
 guidance rate it sets no longer drops as the tether grows. With `attractor_lead_time = 0` the

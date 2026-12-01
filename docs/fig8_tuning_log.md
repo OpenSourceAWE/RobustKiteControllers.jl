@@ -6614,3 +6614,22 @@ is the shorter arc). The worst of 22 is Cabauw 10 m/s at 0.453 with either.
 
 Kept: the 1/L floor. It tracks the commanded path at least as well in every case, and its
 margin cost is confined to the weak winds, which stay above 0.69.
+
+## 2026-12-01 — `attractor_lead_time` 1.05 -> 1.19 s: Cabauw 10 m/s robust again
+
+On the 2026-11-29 scenarios the worst guided disk margin was Cabauw 10 m/s, 0.453 at 235 m,
+v_a 36 m/s, depower 0.382: the high depower the 2026-11-05 ROM flies there, where the kite
+responds slowest. `retune(data; target = 0.51)` (`retune_guided.jl`, the 22 scenarios'
+operating points, moves of `heading_p`, `heading_d`, `attractor_dist`, `attractor_lead_time`)
+took seven steps, all on the lead time: 1.05 -> 1.19 s, worst α guided 0.453 -> 0.513. The same
+lever and nearly the same value as on 2026-10-05 (1.21 s), when the wing drag had the kite fly
+this depower.
+
+Per scenario, α guided rises by 0.03-0.06 wherever the lead time sets the arc and is unchanged
+where the 1/L floor does (Cabauw 3 m/s, Maasvlakte 3.5-5 m/s); none falls. Lowest now: Cabauw 10
+m/s 0.513, Cabauw 9 m/s 0.576.
+
+Replays of the 22 paths (`replay_paths`) with 1.19 s against 1.05 s: all 10 criteria passed in
+all 22. RMS d −1 to +4 % (+4 % at Cabauw 8 and 10 m/s, 0 to +1 % at Maasvlakte), power 0 to
++0.3 %, max d 4.93-4.99° unchanged, lowest elevation of the whole run within 0.2° except
+Maasvlakte 9 m/s (10.5 -> 11.9°).
