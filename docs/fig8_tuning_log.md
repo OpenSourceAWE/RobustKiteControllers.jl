@@ -6579,3 +6579,67 @@ Worst guided margins, Maasvlakte 0.574-0.702 and Cabauw 0.517-0.697, except Caba
 0.453 (235 m, v_a 36.0 m/s, depower 0.382, delay margin 0.266 s): marginal, below the 0.5 of
 the 2026-10 tuning. It flies the 0.40 row of the turn-rate table, where the kite responds
 slowest; 9 m/s (0.359) holds 0.517.
+
+## 2026-12-01 — Arc floor ∝ 1/L against a fixed 8.25°: still better, masked by gravity feed-forward and lobe lift
+
+The replays of 2026-11-30 found the 1/L floor (8.35° at 175 m) neutral against a fixed 8.25° on
+the summary RMS d, and 15 % worse at Cabauw 3 m/s. Its case was made on 2026-10-03, one day
+before the gravity feed-forward existed. Two causes, tested with 66 more replays of the
+2026-11-29 paths (`replay_paths`), each pair differing in the arc only:
+
+| | 1/L floor lower | equal | higher | range |
+|--|--:|--:|--:|--|
+| live (gravity ff, `el_offset_wing` 0.5) | 10 | 4 | 8 | −8 to +15 % |
+| `el_offset_wing` 0 | 19 | 3 | 0 | −11 to 0 % |
+| `ff_gravity_rate` 0 | 22 | 0 | 0 | −28 to −3 % |
+
+- **Gravity feed-forward.** Without it the PD holds the gravity turn off with a course error,
+  which the guidance turns into a sag of about `D·u_g/K` below the path, proportional to the arc
+  `D`. The shorter arc of the 1/L floor at long tethers halves that sag, which is the October
+  result again (−3 to −28 %). With the feed-forward cancelling gravity, little sag is left to
+  remove. Without feed-forward, the fixed arc at Maasvlakte 4 m/s fails the 6.5° minimum
+  elevation; the 1/L floor passes.
+- **Lobe lift.** The summary scores d against the optimizer's unlifted path, but the guidance
+  steers for the path lifted by `el_offset_wing` at the lobes. The tighter arc delivers more of
+  the lift, and the summary counts it as error. Binned by tether length, the guidance's own d
+  (`var_01`) to the lifted path is lower with the 1/L floor in almost every 25 m bin, also at
+  Cabauw 3 m/s (0.24 against 0.32° at 300 m). Without lift the 1/L floor is never worse.
+
+Guided disk margin (`retune_guided.jl`, `scenario_margins`) of the fixed 8.25° on the same
+operating points: identical in 15 of 22 scenarios, whose worst bin is at 235 m or below, where
+the two floors are within 0.1° or the lead time sets the arc. Higher with the fixed arc at low
+wind (Cabauw 3 m/s 0.775 against 0.697, Maasvlakte 3.5 0.756 against 0.691, 4 0.745 against
+0.695), lower at Maasvlakte 5 and 6 m/s (0.655/0.648 against 0.702/0.670, at 155-165 m where 8.25°
+is the shorter arc). The worst of 22 is Cabauw 10 m/s at 0.453 with either.
+
+Kept: the 1/L floor. It tracks the commanded path at least as well in every case, and its
+margin cost is confined to the weak winds, which stay above 0.69.
+
+## 2026-12-01 — `attractor_lead_time` 1.05 -> 1.19 s: Cabauw 10 m/s robust again
+
+On the 2026-11-29 scenarios the worst guided disk margin was Cabauw 10 m/s, 0.453 at 235 m,
+v_a 36 m/s, depower 0.382: the high depower the 2026-11-05 ROM flies there, where the kite
+responds slowest. `retune(data; target = 0.51)` (`retune_guided.jl`, the 22 scenarios'
+operating points, moves of `heading_p`, `heading_d`, `attractor_dist`, `attractor_lead_time`)
+took seven steps, all on the lead time: 1.05 -> 1.19 s, worst α guided 0.453 -> 0.513. The same
+lever and nearly the same value as on 2026-10-05 (1.21 s), when the wing drag had the kite fly
+this depower.
+
+Per scenario, α guided rises by 0.03-0.06 wherever the lead time sets the arc and is unchanged
+where the 1/L floor does (Cabauw 3 m/s, Maasvlakte 3.5-5 m/s); none falls. Lowest now: Cabauw 10
+m/s 0.513, Cabauw 9 m/s 0.576.
+
+Replays of the 22 paths (`replay_paths`) with 1.19 s against 1.05 s: all 10 criteria passed in
+all 22. RMS d −1 to +4 % (+4 % at Cabauw 8 and 10 m/s, 0 to +1 % at Maasvlakte), power 0 to
++0.3 %, max d 4.93-4.99° unchanged, lowest elevation of the whole run within 0.2° except
+Maasvlakte 9 m/s (10.5 -> 11.9°).
+
+### Re-flown live, 2026-12-01
+
+All 22 scenarios re-flown with `build_all_scenarios.jl` (live optimizer, in-flight
+re-optimization) with `attractor_lead_time` 1.19 s: all 10 criteria passed in all 22, no startup
+retry. Against the 2026-11-29 runs: power −1.1 to +3.0 % (within 0.1 % at Maasvlakte 3.5-6 and Cabauw 3-5 m/s, where the
+paths are the same), power ratio 0.88-1.06, RMS d unchanged below 5.5 m/s, at most +0.08°
+elsewhere except Cabauw 10 m/s (1.03 -> 1.17°; +4 % in the replay, the rest is the re-optimized
+paths). Guided disk margin (`stability_global.jl`) on the new runs: Maasvlakte 0.631-0.743,
+Cabauw 0.539-0.731, all robust; worst Cabauw 10 m/s 0.539 at 225 m.
