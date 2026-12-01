@@ -6687,3 +6687,14 @@ archived): all nine runs pass all 10 criteria.
   1.2 %; the "higher pattern at half the power" is gone.
 
 The schedule is kept for its power; the paper now says so.
+
+## 2026-12-01 — Gravity feed-forward re-measured on the 2026-12-01 paths (lead time 1.19 s)
+
+The 2026-11-30 numbers were replays of the 2026-11-29 paths at lead time 1.05 s. All 22
+scenarios of 2026-12-01 replayed twice (`fly_replay` with `replay_paths`, live settings and
+`ff_gravity_rate` 0; `output/paper_variants/base1201_all` and `nograv1201`): all 44 pass all
+10 criteria, and the live replays reproduce the scenarios' RMS d within 0.01°.
+
+The gravity feed-forward lowers RMS d in all 22, by 9-41 % (Maasvlakte 6 m/s −9 %, Maasvlakte
+3.5 m/s −41 %), at −2.0 to +0.1 % power. At Cabauw from 7 m/s up and Maasvlakte from 8.5 m/s up it
+lowers RMS d by 30-36 %; power stays within ±0.2 % at Cabauw and falls 0.5-2.0 % at Maasvlakte.
