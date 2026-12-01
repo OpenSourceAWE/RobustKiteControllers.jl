@@ -6633,3 +6633,13 @@ Replays of the 22 paths (`replay_paths`) with 1.19 s against 1.05 s: all 10 crit
 all 22. RMS d −1 to +4 % (+4 % at Cabauw 8 and 10 m/s, 0 to +1 % at Maasvlakte), power 0 to
 +0.3 %, max d 4.93-4.99° unchanged, lowest elevation of the whole run within 0.2° except
 Maasvlakte 9 m/s (10.5 -> 11.9°).
+
+### Re-flown live, 2026-12-01
+
+All 22 scenarios re-flown with `build_all_scenarios.jl` (live optimizer, in-flight
+re-optimization) with `attractor_lead_time` 1.19 s: all 10 criteria passed in all 22, no startup
+retry. Against the 2026-11-29 runs: power −1.1 to +3.0 % (within 0.1 % at Maasvlakte 3.5-6 and Cabauw 3-5 m/s, where the
+paths are the same), power ratio 0.88-1.06, RMS d unchanged below 5.5 m/s, at most +0.08°
+elsewhere except Cabauw 10 m/s (1.03 -> 1.17°; +4 % in the replay, the rest is the re-optimized
+paths). Guided disk margin (`stability_global.jl`) on the new runs: Maasvlakte 0.631-0.743,
+Cabauw 0.539-0.731, all robust; worst Cabauw 10 m/s 0.539 at 225 m.
