@@ -69,8 +69,8 @@ the soft stop (`soft_stop_time`), where the reel-out decelerates and the depower
 `v_a`, each with the highest `ω_g` its samples within `WG_VA_BAND` of that
 `v_a` fly (`ω_g ∝ v_k`, so the bin's highest `ω_g` is flown at its highest
 `v_a`, not its lowest), and at its lowest and highest depower, both signs of
-the gravity pole, and the worst case is reported. A bin the log does not cover is an error: the whole range must be
-flown before it can be checked.
+the gravity pole, and the worst case is reported. A bin the log does not cover below the length
+at the window's end is an error; the bins above it are reported, not rated.
 
 The turn-rate table and the course-loop model must both have been identified on the kite the
 project flies ([`check_model_provenance`](@ref)); otherwise the script stops before rating.
@@ -372,12 +372,20 @@ println(@sprintf("Phases 3-5 over tether length, %.0f – %.0f m in %d bins; wor
                   v_a (min, median, max) and depower (min, max), each v_a at the highest ω_g flown near it:", l_lo, l_hi, length(edges) - 1))
 println("  L [m]          n   v_a [m/s]    depower        D [°]  ω_g [1/s]    bin lag  K      ",
         "α inner          α guided         DM guided  α meas. kite")
+# Tether length where the rated window ends; the bins above it fly no pattern to rate.
+i_stop = findfirst(i -> sl.time[i] >= t_park, eachindex(sl.time))
+l_stop = isnothing(i_stop) ? Inf : Float64(sl.l_tether[i_stop][1])
 rows = NamedTuple[]
 uncovered = Tuple{Float64, Float64}[]
+after_stop = Tuple{Float64, Float64}[]
 for b in 1:length(edges) - 1
     local lo, hi = edges[b], edges[b + 1]
     local idx = findall(l -> lo <= l < hi || (b == length(edges) - 1 && l == hi), log_L)
-    if isempty(idx)
+    if isempty(idx) && lo >= l_stop
+        push!(after_stop, (lo, hi))
+        println(@sprintf("  %5.0f-%-5.0f    0   after the soft stop or parking climb", lo, hi))
+        continue
+    elseif isempty(idx)
         push!(uncovered, (lo, hi))
         println(@sprintf("  %5.0f-%-5.0f    0   not flown in the log", lo, hi))
         continue
@@ -434,8 +442,11 @@ rate_disk_margin("Inner loop", [r.α_inner for r in lin_rows])
 α_min = rate_disk_margin("Loop with guidance", [r.α_guided for r in lin_rows])
 isnothing(kite_corr_table) ||
     rate_disk_margin("Loop with guidance, measured kite correction", [r.α_measured for r in lin_rows])
-if isempty(uncovered)
+if isempty(uncovered) && isempty(after_stop)
     @info @sprintf("Tether length: the log covers the full range %.0f – %.0f m.", l_lo, l_hi)
+elseif isempty(uncovered)
+    @info @sprintf("Tether length: the log covers %.0f – %.0f m; %d bin(s) above %.0f m are after the soft \
+                    stop or parking climb, not rated.", l_lo, l_stop, length(after_stop), l_stop)
 else
     @error "Tether length: not checked in $(length(uncovered)) of $(length(edges) - 1) bins, \
             $(join((@sprintf("%.0f-%.0f m", u...) for u in uncovered), ", ")); the log does not \
