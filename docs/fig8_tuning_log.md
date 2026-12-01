@@ -6643,3 +6643,25 @@ paths are the same), power ratio 0.88-1.06, RMS d unchanged below 5.5 m/s, at mo
 elsewhere except Cabauw 10 m/s (1.03 -> 1.17°; +4 % in the replay, the rest is the re-optimized
 paths). Guided disk margin (`stability_global.jl`) on the new runs: Maasvlakte 0.631-0.743,
 Cabauw 0.539-0.731, all robust; worst Cabauw 10 m/s 0.539 at 225 m.
+
+## 2026-12-01 — Planner box and climb limit re-tested against the 2026-11-05 ROM
+
+Three statements of the paper's Sect. 5 were measured on the old ROM; each re-flown live
+(`fly_replay(site, wind, nothing, out; tos_overrides)` of `examples/regression_baseline.jl`)
+with one setting changed against the 2026-12-01 scenario. All three pass all 10 criteria.
+Logs in `output/paper_claims/` (not archived).
+
+| Run | Change | Result vs scenario |
+|---|---|---|
+| Cabauw 7 m/s | `pattern_climb_angle_max` 0 (off) | climbs 66-73° (45.0° with the limit), power 22.6 vs 21.9 kW, ratio 0.96 both; startup solve 1183 vs 51 s |
+| Cabauw 5.5 m/s | `pattern_azimuth_max` 0 (server ±45.8°) | startup ±23.3° (±21.3°), 24.8 vs 24.6 kW, ratio 1.05 both |
+| Cabauw 10 m/s | `pattern_azimuth_max_high` 28, failure cache off | converges through the wind ramp; startup margin 0.789 < 0.82, passes on ladder retry 3 (0.823); ±34° passes at once (0.84); 19.53 vs 19.54 kW, ratio 0.88 both |
+
+- **Climb limit:** the old reason (88° climbs flown at 86 % of prediction, Cabauw 7 m/s)
+  does not reproduce: without the limit the ratio is unchanged. It is kept because it cuts the
+  startup solve by 23x.
+- **±28°:** the wide local optimum at 5.5 m/s is gone; the bound does not bind there.
+- **±34° at high wind:** no longer needed for convergence (the startup wind ramp is), but it
+  saves the startup ladder at Cabauw 10 m/s.
+- The guess example of the paper (20°×11° at 18°, 150 m, 6 m/s, fails) was not re-run: the
+  15.5° elevation floor at 150 m moves that guess into the box before it is sent.
