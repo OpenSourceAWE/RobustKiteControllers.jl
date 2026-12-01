@@ -119,6 +119,26 @@ A gain of 0.78 of the ROM's needs 1/0.78 ≈ 1.28× the steering for the same pa
 with the +21–22 % flown at Cabauw 9 and 10 m/s. At low depower V3Kite turns *better* than
 the ROM assumes, steers less than planned and pulls more: the ratios above 1 at low wind.
 
+## 4b. The 2026-12-01 runs: same steering excess, no speed loss
+
+Re-measured on the reference runs of 2026-12-01 (`attractor_lead_time` 1.19 s), same method:
+second installed path, phase 4 from 6 s after its install (the blend) to the next install,
+time-weighted means of the reply's `table` against the log (`steering`, `vel_kite`,
+`winch_force`):
+
+| scenario | depower | steering planned → flown | kite speed planned → flown | force planned → flown |
+|--|--|--|--|--|
+| Cabauw 5 | 0.226 | 0.085 → 0.083 (−2 %) | 25.2 → 26.0 m/s (+3 %) | 6.37 → 6.76 kN (**+6 %**) |
+| Cabauw 7 | 0.299 | 0.102 → 0.113 (+11 %) | 30.9 → 31.2 m/s (+1 %) | 6.70 → 6.67 kN (0 %) |
+| Cabauw 9 | 0.357 | 0.117 → 0.154 (**+32 %**) | 34.0 → 33.8 m/s (−0.4 %) | 6.60 → 6.27 kN (**−5 %**) |
+| Cabauw 10 | 0.379 | 0.122 → 0.165 (**+36 %**) | 34.8 → 34.8 m/s (+0.2 %) | 6.55 → 6.21 kN (**−5 %**) |
+
+Cabauw 10 m/s, third path (271 m): steering +44 %, speed −0.3 %, force −8 %. The steering excess
+grows with depower as in section 4, in line with the 0.78 gain ratio of section 5, but the kite
+now flies at the planned speed: the force deficit comes at unchanged speed, so the "speed costs
+force" step of section 4 does not carry over. Which mechanism costs the force at the planned
+speed (the steering's own loss of lift, a different angle of attack) is not separated here.
+
 ## Conclusion
 
 The optimizer plans paths whose turns V3Kite can only fly with more steering than
