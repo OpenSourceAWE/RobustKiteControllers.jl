@@ -18,6 +18,8 @@ RobustKiteControllers.TO_PARTS
 RobustKiteControllers.TO_FIELD_PART
 RobustKiteControllers.MOVED_FC_KEYS
 RobustKiteControllers.attractor_floor
+RobustKiteControllers.park_start_time
+RobustKiteControllers.soft_stop_time
 RobustKiteControllers.gate_candidate
 RobustKiteControllers.wants_challenge
 RobustKiteControllers.set_yaml_fields!

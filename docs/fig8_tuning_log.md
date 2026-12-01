@@ -6517,3 +6517,65 @@ row: 3/3 steady, c1 0.1280 ± 0.0004, c2 4.15, delay 0.261 s, v_a 23.7 m/s. The 
 flights at 0.375 give c1 0.1450 against the row's 0.1444 (+0.4 %), delay 0.217 against
 0.183 s and c2 4.05 against 3.87; that row rests on one steady flight. The lookup at 0.382
 now interpolates to c1 0.140.
+
+## 2026-11-30 — Replays of the 2026-11-29 scenarios: gravity feed-forward, arc floor, feed-forward
+
+Each of the 22 scenarios replayed (`replay_paths`, the optimizer not asked) with the live
+settings and with one change, so every variant flies the same paths; all 67 runs passed all 10
+criteria. The baseline replays reproduce the scenarios (RMS d within 0.01°, except Cabauw 8 m/s
+1.10 against 1.03°). Replay needed one fix: above `startup_wind_ramp_start` it now stops after
+the first startup step, which serves the archived final startup path; the ramp's warm steps were
+never stored and took the next path from the list (`KeyError: "reply"`).
+
+RMS d [deg], live settings against `ff_gravity_rate` 0 and against the arc floor as a fixed
+8.25° (`attractor_dist_ref_length` 0); change = (live − variant)/variant, power = live/variant − 1:
+
+| site | v_wind | live | no gravity ff | change | power | fixed 8.25° | change | power |
+|--|--:|--:|--:|--:|--:|--:|--:|--:|
+| Maasvlakte | 3.5 | 0.61 | 1.04 | −41 % | −0.8 % | 0.66 | −8 % | −0.1 % |
+| Maasvlakte | 4 | 0.50 | 0.78 | −36 % | −0.6 % | 0.50 | 0 | +0.2 % |
+| Maasvlakte | 5 | 0.61 | 0.77 | −21 % | −0.9 % | 0.59 | +3 % | +0.1 % |
+| Maasvlakte | 6 | 0.70 | 0.76 | −8 % | −1.1 % | 0.67 | +5 % | −0.3 % |
+| Maasvlakte | 7 | 0.77 | 0.81 | −5 % | −1.0 % | 0.74 | +4 % | −0.2 % |
+| Maasvlakte | 8 | 0.78 | 0.92 | −15 % | −2.1 % | 0.81 | −4 % | −0.2 % |
+| Maasvlakte | 8.25 | 0.79 | 0.99 | −20 % | −2.2 % | 0.83 | −5 % | −0.2 % |
+| Maasvlakte | 8.5 | 0.80 | 1.05 | −24 % | −1.8 % | 0.79 | +1 % | −0.3 % |
+| Maasvlakte | 9 | 0.87 | 1.09 | −20 % | −1.4 % | 0.85 | +2 % | −0.2 % |
+| Maasvlakte | 10 | 0.93 | 1.26 | −26 % | −1.4 % | 0.93 | 0 | −0.2 % |
+| Maasvlakte | 11 | 0.96 | 1.37 | −30 % | −1.6 % | 0.95 | +1 % | −0.2 % |
+| Cabauw | 3 | 0.47 | 0.68 | −31 % | +0.1 % | 0.41 | +15 % | −0.1 % |
+| Cabauw | 4 | 0.54 | 0.66 | −18 % | −0.1 % | 0.49 | +10 % | −0.1 % |
+| Cabauw | 5 | 0.69 | 0.75 | −8 % | −0.2 % | 0.69 | 0 | 0.0 % |
+| Cabauw | 5.5 | 0.84 | 0.90 | −7 % | +0.1 % | 0.88 | −5 % | 0.0 % |
+| Cabauw | 5.75 | 0.85 | 0.92 | −8 % | −0.3 % | 0.87 | −2 % | −0.1 % |
+| Cabauw | 6 | 0.89 | 1.08 | −18 % | 0.0 % | 0.90 | −1 % | −0.1 % |
+| Cabauw | 6.25 | 0.95 | 1.20 | −21 % | +0.1 % | 0.97 | −2 % | −0.1 % |
+| Cabauw | 7 | 1.01 | 1.35 | −25 % | +0.1 % | 1.03 | −2 % | 0.0 % |
+| Cabauw | 8 | 1.10 | 1.57 | −30 % | 0.0 % | 1.13 | −3 % | −0.1 % |
+| Cabauw | 9 | 0.99 | 1.44 | −31 % | −0.3 % | 1.00 | −1 % | 0.0 % |
+| Cabauw | 10 | 1.04 | 1.56 | −33 % | −0.4 % | 1.04 | 0 | −0.1 % |
+
+The gravity feed-forward lowers RMS d in all 22 runs, by 5-41 %, at −2.2 to +0.1 % power. The
+arc floor ∝ 1/L no longer pays on these paths: lower RMS d in 10 runs, equal in 4, higher in 8
+(by up to 15 % at Cabauw 3 m/s), power within 0.3 %. Its guided disk margin against the fixed
+angle was not re-rated.
+
+Cabauw 5.75 m/s without any feed-forward (`ff_gain` 0 and `ff_gravity_rate` 0): RMS d 1.46°
+against 0.85°, max d 4.98° in both, lowest elevation in the settled window 15.5° against 16.3°,
+power 24.2 against 24.0 kW.
+
+## 2026-11-30 — Stability of the 2026-11-29 scenarios: rating ends at the soft stop
+
+`stability_global.jl` on the 2026-11-29 scenarios rated Maasvlakte 3.5 m/s at α guided 0.364
+(376 m, depower 0.327, v_a 10.1 m/s) and Cabauw 3 m/s at 0.531 (376 m, 0.327). Since
+`park_lead_wind_min` 4 m/s (2026-11-29) the parking climb starts only in phase 5 below that
+wind, so the soft stop, where the reel-out decelerates and the depower ramps from the
+pattern's 0.227 toward `depower_final` 0.35, was rated for the first time. From 4 m/s up parking
+starts `park_lead` 6 s earlier and excludes it. `stability_opt_reelout.jl` now ends the rated
+window at the soft stop too (`soft_stop_time`, from the logged `l_set` and `v_set`). Maasvlakte
+3.5 m/s: 0.691 (278 m); Cabauw 3 m/s: 0.697 (356 m); every other scenario unchanged.
+
+Worst guided margins, Maasvlakte 0.574-0.702 and Cabauw 0.517-0.697, except Cabauw 10 m/s at
+0.453 (235 m, v_a 36.0 m/s, depower 0.382, delay margin 0.266 s): marginal, below the 0.5 of
+the 2026-10 tuning. It flies the 0.40 row of the turn-rate table, where the kite responds
+slowest; 9 m/s (0.359) holds 0.517.

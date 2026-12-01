@@ -45,7 +45,8 @@ wind and steps it up warm by `startup_wind_ramp_step` to the run's: in strong wi
 kite has to depower far and fly a large figure, an optimum a cold solve from the guess
 does not reach, while each warm step only moves the previous one a little (measured
 2026-11-07 on the 2026-11-05 LEI-V3 ROM: Cabauw 10 m/s failed from every seed cold and
-solved through 7, 8, 9, 10 m/s). Only the reply at the run's wind is flown.
+solved through 7, 8, 9, 10 m/s). Only the reply at the run's wind is flown. A replay
+(`replay_paths`) stops after the first step: it serves the archived run's final startup path.
 """
 function startup_solve(setup, params)
     tos = setup.tos
@@ -58,6 +59,8 @@ function startup_solve(setup, params)
                          inflow_conditions = with_wind(inflow, w0),
                          input_depower = depower_seed(tos, w0))
     result, seed_trajectory = startup_solve_at(setup, params0)
+    # A replay already served the archived run's final startup path; its ramp steps were never stored.
+    isnothing(setup.opt_chain.replay) || return result, seed_trajectory
     w = w0
     while w < w_target - 1e-9
         w = min(w + tos.guess.startup_wind_ramp_step, w_target)
