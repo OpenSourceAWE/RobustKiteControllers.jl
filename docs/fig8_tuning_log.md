@@ -6665,3 +6665,25 @@ Logs in `output/paper_claims/` (not archived).
   saves the startup ladder at Cabauw 10 m/s.
 - The guess example of the paper (20°×11° at 18°, 150 m, 6 m/s, fails) was not re-run: the
   15.5° elevation floor at 150 m moves that guess into the box before it is sent.
+
+## 2026-12-01 — The 195 m low-wind start re-tested against the 2026-11-05 ROM
+
+The paper justified the 195 m start of Cabauw 3, Maasvlakte 3.5 and 4 m/s with three claims
+measured on the old ROM. Each re-flown live (`fly_replay`, `output/paper_claims/`, not
+archived): all nine runs pass all 10 criteria.
+
+| Run | 150 m start, β_g 29° | 195 m, β_g 29° | scenario (195 m, β_g 27/25/27°) |
+|---|---|---|---|
+| Cabauw 3 m/s | 4310 W, α 0.695 | 4543 W | 4527 W, α 0.692 |
+| Maasvlakte 3.5 m/s | 1841 W, α 0.702 | 1951 W | 1949 W, α 0.686 |
+| Maasvlakte 4 m/s | 3132 W, α 0.708 | 3231 W | 3270 W, α 0.695 |
+
+- **Stability:** a 150 m start is no longer the least robust; its first bins (155-175 m)
+  rate 0.71-0.79. Rated with `stability_opt_reelout.jl`, whose first bin follows the
+  low-wind schedule (195 m), so a REPL-only method of `apply_low_wind_schedule!` for
+  `tos = nothing` pinned it to 150 m for these three logs and was deleted afterwards.
+- **Power:** the 195 m start gains 4-6 %, not 10-15 %.
+- **Guess:** at 195 m, β_g 29° instead of the scheduled 25-27° changes the power by at most
+  1.2 %; the "higher pattern at half the power" is gone.
+
+The schedule is kept for its power; the paper now says so.
