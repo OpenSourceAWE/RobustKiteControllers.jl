@@ -185,7 +185,7 @@ function fig8_metrics(sl; t_start = 0.0, settle_time = 10.0, settle_d_threshold 
     steering_hf = hf_std(Float64.(sl.set_steering[settled]))
     turnrate_hf = hf_std(psi_dot_settled)
 
-    az = Float64.(sl.azimuth[settled])
+    az = guidance_azimuth(Float64.(sl.azimuth[settled]))
     # The reference geometry may be one number or one number per LOG SAMPLE: with
     # re-optimization the commanded pattern shrinks by a third over a run, and a
     # fill fraction against the pattern of lap 1 scores the last laps against a

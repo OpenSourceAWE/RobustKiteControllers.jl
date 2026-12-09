@@ -58,19 +58,23 @@ end
 """
     apply_wing_drag!(s, project)
 
-Apply the `wing_drag_coeff` of `project`'s `kite_settings:` file to the model `s`,
-which V3Kite's `init` reads but does not apply: `distribute_wing_drag!` splits the
-projected wing area equally over the wing nodes, each with that drag coefficient.
-`0` adds none. The kernel backend re-syncs point parameters every step, so the drag
-acts from the next step on. Every model this package flies goes through it,
-`init_model` and the relay flights of `build_turn_rate_table.jl` alike, so the turn-rate
-law is identified on the plant the runs fly.
+Apply the `wing_drag_coeff` of `project`'s `kite_settings:` file to the model `s`, which
+V3Kite's `init` reads but does not apply: the projected wing area is split equally over the
+wing nodes, each with that drag coefficient, written to the running model, so the drag acts
+from the next step on. `0` adds none. Every model this package flies goes through it,
+`init_model` and the relay flights of `build_turn_rate_table.jl` alike, so the turn-rate law
+is identified on the plant the runs fly.
 """
 function apply_wing_drag!(s, project)
     kite_set = load_kite(project; data_path = project_data_path(project, nothing))
     kite_set.wing_drag_coeff > 0 || return nothing
-    sys = s.sam.sys_struct
-    distribute_wing_drag!(sys, sys.wings[1].vsm_aero.projected_area, kite_set.wing_drag_coeff)
+    sys = s.sam.definition
+    wing_nodes = filter(i -> SymbolicAWEModels.wing_node(sys, i), eachindex(sys.points))
+    area = s.sam.aero[1].vsm_aero.projected_area / length(wing_nodes)
+    for i in wing_nodes
+        set_run_value!(s.sam, :points, i, :area, area)
+        set_run_value!(s.sam, :points, i, :drag_coeff, kite_set.wing_drag_coeff)
+    end
     return nothing
 end
 

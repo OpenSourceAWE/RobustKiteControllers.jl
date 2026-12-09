@@ -7,12 +7,9 @@ Draw the structural discretisation of the V3 kite, the paper's figure of the kit
 bridle, the start of the tether, the VSM panels and the point masses, in the body frame
 with its origin at the KCU.
 
-The kite is the one the reel-out runs fly, `KITE_FIG_PROJECT`: its structural and
-aerodynamic geometry and VSM settings (`struc_geometry.yaml`, `cfd_aero_geometry.yaml`,
-`vsm_settings.yaml`, resolved like V3Kite does: beside the project first, V3Kite's
-`data/` after), built with `load_sys_struct_from_yaml` and not settled or flown, so the
-figure shows the geometry as defined. Every project of this package names the same three
-files.
+The kite is the one the reel-out runs fly, `KITE_FIG_PROJECT`, built by V3Kite's
+`create_v3_model` from that project and not settled or flown, so the figure shows the
+geometry as defined.
 
 Drawn with CairoMakie at printed size (0.6 column width) and written to
 `LearningControl/figures/` (`FIG_DIR`), next to the paper, like `plot_c1_c2.jl`. The theme
@@ -32,10 +29,7 @@ using CairoMakie: Figure, Axis3, Legend, LineElement, PolyElement, MarkerElement
                   RGBf, RGBAf, mesh!, lines!, linesegments!, scatter!, text!, rich, subscript,
                   rowgap!, with_theme, GLTriangleFace
 using V3Kite
-using SymbolicAWEModels
-using VortexStepMethod
 import KiteUtils
-import YAML
 using RobustKiteControllers: rkc_data_path
 
 # Where the PDF lands: LearningControl's figures/, the document that includes it, as in
@@ -60,24 +54,15 @@ const KITE_POINT_COLOR = RGBf(0.55, 0.10, 0.10)
 const KCU_IDX = 1
 
 """
-    load_kite_model(project = KITE_FIG_PROJECT) -> SystemStructure
+    load_kite_model(project = KITE_FIG_PROJECT) -> SymbolicAWEModel
 
-The kite of the system project `project` as a particle model, with its VSM wing. Each
-geometry file is resolved as V3Kite resolves it (`V3Kite.project_file`). KiteUtils' data
-path is pointed at this package's `data/` to read the settings and restored afterwards.
+The kite of the system project `project` under this package's `data/`, as V3Kite builds
+it. KiteUtils' data path is restored afterwards.
 """
 function load_kite_model(project = KITE_FIG_PROJECT)
-    path = joinpath(rkc_data_path(), project)
-    system = YAML.load_file(path)["system"]
-    resolve(key) = V3Kite.project_file(path, system[key])
     data_path0 = KiteUtils.get_data_path()
     try
-        set_data_path(rkc_data_path())
-        set = Settings(path)
-        vsm_set = VortexStepMethod.VSMSettings(resolve("vsm_settings"); data_prefix = false)
-        vsm_set.wings[1].geometry_file = resolve("aero_geometry")
-        return load_sys_struct_from_yaml(resolve("structural_geometry");
-            system_name = "figure", set, dynamics_type = PARTICLE_DYNAMICS, vsm_set)
+        return create_v3_model(project; data_path = rkc_data_path())
     finally
         set_data_path(data_path0)
     end
@@ -90,30 +75,34 @@ Whether segment `idx` of `sys` belongs to the wing frame, the bridle or the teth
 """
 function segment_group(sys, tether_segments, idx)
     idx in tether_segments && return :tether
-    seg = sys.segments[idx]
-    all(sys.points[j].is_wing_node for j in seg.point_idxs) ? :wing : :bridle
+    in_wing(j) = SymbolicAWEModels.wing_node(sys, j)
+    all(in_wing, sys.segments[idx].points) ? :wing : :bridle
 end
 
 """
-    plot_kite_model(sys) -> Figure
+    plot_kite_model(sam) -> Figure
 
-The figure of the kite `sys`: wing frame, bridle and tether segments, VSM panels and
+The figure of the kite `sam`: wing frame, bridle and tether segments, VSM panels and
 point masses in the body frame, the tether cut at the KCU.
 """
-function plot_kite_model(sys)
-    wing = sys.wings[1]
-    kcu_pos = sys.points[KCU_IDX].pos_w
-    to_body(pos_w) = Point3f(wing.R_b_to_w' * (pos_w - kcu_pos))
-    tether_segments = Set(Int.(sys.tethers[1].segment_idxs))
+function plot_kite_model(sam)
+    sys = sam.definition
+    pos_w(i) = run_value(sam, :points, i, :pos_w)
+    R_b_to_w = run_value(sam, :wings, 1, :R_b_to_w)
+    wing_pos_w = run_value(sam, :wings, 1, :pos_w)
+    kcu_pos = pos_w(KCU_IDX)
+    to_body(pos) = Point3f(R_b_to_w' * (pos - kcu_pos))
+    panels = sam.aero[1].vsm_aero.panels
+    tether_segments = Set(Int.(sys.tethers[1].segments))
     group_color = Dict(:wing => KITE_WING_COLOR, :bridle => KITE_BRIDLE_COLOR,
                        :tether => KITE_TETHER_COLOR)
 
     # The tether runs to the ground station, far outside the frame the kite fills.
     tether_points = union(Set{Int}(),
-        (Set(Int.(sys.segments[i].point_idxs)) for i in tether_segments)...)
+        (Set(Int.(sys.segments[i].points)) for i in tether_segments)...)
     kite_idxs = setdiff(eachindex(sys.points), setdiff(tether_points, KCU_IDX))
 
-    positions = [to_body(sys.points[i].pos_w) for i in kite_idxs]
+    positions = [to_body(pos_w(i)) for i in kite_idxs]
     lo = reduce((a, b) -> min.(a, b), positions)
     hi = reduce((a, b) -> max.(a, b), positions)
     pad = 0.05 * maximum(hi .- lo)
@@ -128,8 +117,8 @@ function plot_kite_model(sys)
                limits = (lo[1] - pad, hi[1] + pad, lo[2] - pad, hi[2] + pad,
                          lo[3] - pad, hi[3] + pad))
 
-    for panel in wing.vsm_aero.panels
-        corners = [to_body(wing.R_b_to_w * panel.corner_points[:, i] + wing.pos_w)
+    for panel in panels
+        corners = [to_body(R_b_to_w * panel.corner_points[:, i] + wing_pos_w)
                    for i in 1:4]
         mesh!(ax, corners, [GLTriangleFace(1, 2, 3), GLTriangleFace(1, 3, 4)];
               color = KITE_PANEL_FILL, transparency = true)
@@ -140,8 +129,8 @@ function plot_kite_model(sys)
         pts = Point3f[]
         for (idx, seg) in enumerate(sys.segments)
             segment_group(sys, tether_segments, idx) == group || continue
-            push!(pts, to_body(sys.points[seg.point_idxs[1]].pos_w))
-            push!(pts, to_body(sys.points[seg.point_idxs[2]].pos_w))
+            push!(pts, to_body(pos_w(seg.points[1])))
+            push!(pts, to_body(pos_w(seg.points[2])))
         end
         linesegments!(ax, pts; color = group_color[group], linewidth = 0.7)
     end
@@ -160,16 +149,17 @@ function plot_kite_model(sys)
            orientation = :horizontal, nbanks = 2, framevisible = false,
            patchsize = (16, 9), padding = (0, 0, 0, 0))
     rowgap!(fig.layout, 4)
-    @info "Kite model" points = length(kite_idxs) segments = length(sys.segments) panels = length(wing.vsm_aero.panels)
+    @info "Kite model" points = length(kite_idxs) segments = length(sys.segments) panels =
+        length(panels)
     return fig
 end
 
-let sys = load_kite_model()
+let sam = load_kite_model()
     fonts = (; regular = KITE_FIG_FONT, bold = "$KITE_FIG_FONT Bold",
                italic = "$KITE_FIG_FONT Italic", bold_italic = "$KITE_FIG_FONT Bold Italic")
     # with_theme, not set_theme!: the session's other plots keep their theme.
     with_theme(; fontsize = KITE_FIG_FONT_SIZE, fonts) do
-        fig = plot_kite_model(sys)
+        fig = plot_kite_model(sam)
         mkpath(FIG_DIR)
         file = joinpath(FIG_DIR, "kite_model.pdf")
         # backend = CairoMakie: a vector PDF, whichever backend the session displays with.

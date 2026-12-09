@@ -90,6 +90,14 @@ function check_aero_forces_endpoint(url)
 end
 
 """
+    point_apparent_wind(sam, i) -> Vector
+
+Apparent wind [m/s] at point `i` of the run `sam`, in the world frame.
+"""
+point_apparent_wind(sam, i) =
+    run_value(sam, :points, i, :wind_vec) - run_value(sam, :points, i, :vel_w)
+
+"""
     drag_parts(s) -> NamedTuple
 
 Drag [N] along the wing's apparent wind, split as AWETrim needs it: `vsm` (the VSM wing),
@@ -100,35 +108,41 @@ Segment drag is recomputed with SymbolicAWEModels' law at the mean wind and velo
 the two end points, so it matches the model to about 2 %.
 """
 function drag_parts(s)
-    sys = s.sys
-    wing = sys.wings[1]
-    va_b = wing.va_b
-    va_hat = V3Kite.calc_R_b_w(sys) * (va_b / norm(va_b))
-    tether_segs = Set(Iterators.flatten(t.segment_idxs for t in sys.tethers))
+    sam, sys = s.sam, s.sam.definition
+    va_b = run_value(sam, :wings, 1, :va_b)
+    va_hat = V3Kite.calc_R_b_w(sam) * (va_b / norm(va_b))
+    tether_segs = Set(Iterators.flatten(t.segments for t in sys.tethers))
     bridle = bridle_in_wing = tether = 0.0
-    for seg in sys.segments
-        a, b = sys.points[seg.point_idxs[1]], sys.points[seg.point_idxs[2]]
-        a.is_wing_node && b.is_wing_node && continue  # wing frame: no line drag
-        u = normalize(b.pos_w - a.pos_w)
-        va = 0.5 * (a.wind_vec + b.wind_vec - a.vel_w - b.vel_w)
-        rho = SymbolicAWEModels.air_density(s.sam.am, 0.5 * (a.pos_w[3] + b.pos_w[3]))
-        f = 0.5 * rho * s.set.cd_tether * norm(va) * seg.len * seg.diameter *
-            (va - dot(va, u) * u)
+    for (idx, seg) in enumerate(sys.segments)
+        i, j = seg.points
+        in_wing = SymbolicAWEModels.wing_node(sys, i) + SymbolicAWEModels.wing_node(sys, j)
+        in_wing == 2 && continue  # wing frame: no line drag
+        pos_i = run_value(sam, :points, i, :pos_w)
+        pos_j = run_value(sam, :points, j, :pos_w)
+        u = normalize(pos_j - pos_i)
+        va = 0.5 * (point_apparent_wind(sam, i) + point_apparent_wind(sam, j))
+        rho = SymbolicAWEModels.air_density(sam.am, 0.5 * (pos_i[3] + pos_j[3]))
+        f = 0.5 * rho * s.set.cd_tether * norm(va) * run_value(sam, :segments, idx, :len) *
+            run_value(sam, :segments, idx, :diameter) * (va - dot(va, u) * u)
         d = dot(f, va_hat)
-        if seg.idx in tether_segs
+        if idx in tether_segs
             tether += d
         else
             bridle += d
-            bridle_in_wing += 0.5 * d * (a.is_wing_node + b.is_wing_node)
+            bridle_in_wing += 0.5 * d * in_wing
         end
     end
-    kcu = sum(sys.points) do p
-        p.area > 0 || return 0.0
-        rho = SymbolicAWEModels.air_density(s.sam.am, p.pos_w[3])
-        dot(SymbolicAWEModels.point_drag_force(p.wind_vec - p.vel_w, rho, p.drag_coeff, p.area),
-            va_hat)
+    kcu = sum(eachindex(sys.points)) do i
+        area = run_value(sam, :points, i, :area)
+        area > 0 || return 0.0
+        rho = SymbolicAWEModels.air_density(sam.am, run_value(sam, :points, i, :pos_w)[3])
+        drag_coeff = run_value(sam, :points, i, :drag_coeff)
+        force = SymbolicAWEModels.point_drag_force(point_apparent_wind(sam, i), rho,
+                                                   drag_coeff, area)
+        dot(force, va_hat)
     end
-    return (; vsm = dot(wing.aero_force_b, va_b / norm(va_b)), bridle, bridle_in_wing, tether, kcu)
+    vsm = dot(run_value(sam, :wings, 1, :aero_force_b), va_b / norm(va_b))
+    return (; vsm, bridle, bridle_in_wing, tether, kcu)
 end
 
 """
@@ -181,7 +195,7 @@ function fly_points(points; t_trim, t_avg)
             for (k, v) in pairs(parts)
                 push!(acc[Symbol(:drag_, k)], v)
             end
-            push!(acc[:aoa], rad2deg(span_mean_aoa(s.sys)))
+            push!(acc[:aoa], rad2deg(span_mean_aoa(s.sam)))
             push!(acc[:elevation], rad2deg(s.sys_state.elevation))
             push!(acc[:force], winch_force(s))
             push!(acc[:v_wind], v_wind)

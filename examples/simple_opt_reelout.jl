@@ -222,7 +222,7 @@ function run_loop!(st::RunState, setup::RunSetup)
                                          acceleration_limit = rcs.max_acc))
         st.rel_depower_prev = rel_depower
         # After step!, which overwrites parts of sys_state.
-        plant = (; ss = model.sys_state, dt = model.dt, aoa = span_mean_aoa(model.sys),
+        plant = (; ss = model.sys_state, dt = model.dt, aoa = span_mean_aoa(model.sam),
                  wind_factor_200 = calc_wind_factor(model.am, 200.0))
         check_overspeed(setup, plant) && break
         record_step!(st, setup, plant, t, commands)

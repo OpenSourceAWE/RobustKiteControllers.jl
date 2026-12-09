@@ -28,7 +28,7 @@ A `Viewer3D` opens once the model is built and is updated from inside the loop,
 every `VIEWER_INTERVAL`-th step, with the point positions `step!` has just
 written into `s.sys_state` — not by replaying the log afterwards, which is what
 KiteViewers' own `park_v3.jl` does. The point/segment topology comes from
-`examples/v3_segments.jl`, classified from the running structure `s.sys`, so no
+`examples/v3_segments.jl`, classified from the model's structure `s.sam.definition`, so no
 `v3_segments.csv` has to exist or be current.
 
 The viewer is a window on the run, not a control over it: `STOP` (and `PAUSE`,
@@ -454,7 +454,7 @@ isnothing(steer_injection) || @info "Steering injection in force (test input)."
 # show_kite = false — the wing is drawn from the topology below, not from kite.obj.
 viewer = Viewer3D(project_set, false; px_per_unit = VIEWER_PX_PER_UNIT)
 # Classified from the RUNNING structure, so no v3_segments.csv has to exist or be current.
-KiteViewers.init_segments(viewer, segment_matrix(s.sys,
+KiteViewers.init_segments(viewer, segment_matrix(s.sam.definition,
     Dict("tether" => Int(KiteViewers.TETHER), "bridle" => Int(KiteViewers.BRIDLE),
          "wing" => Int(KiteViewers.WING))))
 clear_viewer(viewer; stop_ = false) # stop_ = false: a stopped viewer breaks the loop at once
@@ -503,7 +503,7 @@ try
         fec.fes.attractor_distance = attractor_distance(fcs, Float64(s.sys_state.v_app),
                                                         Float64(s.sys_state.l_tether[1]))
         chi_set, az_attr, el_attr, dmin =
-            navigate_fig8(fec, Float64(s.sys_state.azimuth),
+            navigate_fig8(fec, guidance_azimuth(Float64(s.sys_state.azimuth)),
                           Float64(s.sys_state.elevation))
 
         # Entry state machine, descent limiter, open-loop entry override, feedback
@@ -623,7 +623,7 @@ try
         s.sys_state.var_07 = abs(chi_set) > deg2rad(fcs.course.entry_chi_max) ? w_lim : 0.0
         s.sys_state.var_08 = w_course          # course/heading blend weight [-]
         # Whole wing; sys_state.AoA is the centre panel only, which a turn twists away from.
-        s.sys_state.var_09 = rad2deg(span_mean_aoa(s.sys))
+        s.sys_state.var_09 = rad2deg(span_mean_aoa(s.sam))
         s.sys_state.var_11 = u_ff              # feed-forward steering [-]
         s.sys_state.var_13 = rad2deg(chi_ff)   # feed-forward chord correction [deg]
         s.sys_state.fig_8 = Int16(fig8[])      # live lap count

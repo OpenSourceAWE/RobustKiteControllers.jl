@@ -40,8 +40,10 @@ WinchControllers = "9e74470a-8ab1-4f32-b878-f32ebd236ea2"
 YAML = "ddb6d928-2868-570f-bddf-ab3f9cf99eb6"
 
 [sources]
+KiteViewers = {rev = "agent/68-allow-kiteutils-0-14-in-compat-next-to-0", url = "https://github.com/OpenSourceAWE/KiteViewers.jl"}
 RobustKiteControllers = {path = ".."}
-V3Kite = {url = "https://github.com/OpenSourceAWE/V3Kite.jl", rev = "v2.0.0"}
+SymbolicAWEModels = {rev = "main", url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"}
+V3Kite = {rev = "agent/86-v3kite-jl-build-the-v3-kites-on-symbolic", url = "https://github.com/OpenSourceAWE/V3Kite.jl"}
 
 [compat]
 KiteViewers = "0.7"

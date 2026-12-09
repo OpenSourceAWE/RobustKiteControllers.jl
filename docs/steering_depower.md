@@ -69,8 +69,8 @@ Everything downstream uses the lagged `dp`/`st`, never the command.
 ## Step 2a: V3Kite — the actual meters
 
 This is the plant this package flies. `V3Kite`'s `step!` calls `set_depower!` and
-`set_steering!` (`src/calibration.jl`), which write **unstretched segment lengths
-`l0`** straight into the system structure. The conversion is affine.
+`set_steering!` (`src/calibration.jl`), which write **unstretched segment lengths**
+(`rest_length`) straight into the running model. The conversion is affine.
 
 ### Steering: a symmetric differential
 
@@ -79,9 +79,9 @@ L_\mathrm{left} = L_0 - G_s\,u_s, \qquad
 L_\mathrm{right} = L_0 + G_s\,u_s
 $$
 
-with $L_0$ = `V3_STEERING_L0_BASE` = **1.6 m**, $G_s$ = `V3_STEERING_GAIN` =
-**1.4 m**, and $u_s$ = `rel_steering`. Written to `sys.segments[89].l0` (left) and
-`sys.segments[87].l0` (right).
+with $L_0$ = `V3_STEERING_L0_BASE` = **1.6 m**, $G_s$ = `V3_STEERING_GAIN` = **1.4 m**,
+and $u_s$ = `rel_steering`. Written to the run as the `rest_length` of segment 89 (left)
+and 87 (right), with `set_run_value!(sam, :segments, i, :rest_length, l)`.
 
 So each side moves up to $\pm 1.4$ m, and the **length difference** is
 
@@ -102,7 +102,7 @@ u_p = u_\mathrm{depower} + \mathrm{offset} + k\,\lvert u_s \rvert
 $$
 
 with $L_{0,d}$ = `V3_DEPOWER_L0_BASE` = **0.2 m** and $G_d$ = `V3_DEPOWER_GAIN` =
-**5.0 m**. Written to `sys.segments[88].l0`. Full travel `0 → 1` is therefore
+**5.0 m**. Written to the `rest_length` of segment 88. Full travel `0 → 1` is therefore
 0.2 m → 5.2 m, i.e. **5 m of tape**, or 5 cm per 0.01 of `rel_depower`.
 
 The two extra terms come from the `V3GeomAdjustConfig` (`src/model_setup.jl`) and

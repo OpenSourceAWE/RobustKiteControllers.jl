@@ -284,9 +284,12 @@ parameter (`RunSetup{S}`) built by the caller's `init_model`:
   the comments survive each other. `simple_fig8.jl` passes the level to `init` as
   `use_turbulence`: the model's own `data/gui.yaml` is never consulted, and is read-only
   for a Pkg-installed V3Kite anyway.
-- **Bearing convention:** `0` = towards zenith, positive towards larger azimuth. `chi_set`
-  is directly comparable to `SysState.heading`. `SysState.course` is **not** — it needs
-  `wrap_to_pi(course + pi)`; feeding it raw is positive feedback and diverges the run.
+- **Bearing convention:** `0` = towards zenith, positive towards larger azimuth, where the
+  azimuth is `guidance_azimuth(SysState.azimuth)`: KiteUtils 0.14 counts azimuth
+  anti-clockwise seen from above, the guidance clockwise. Feeding the raw azimuth steers the
+  kite away from the path. `chi_set` is directly comparable to `SysState.heading`.
+  `SysState.course` is **not** — it needs `wrap_to_pi(course + pi)`; feeding it raw is
+  positive feedback and diverges the run.
 - **`rel_steering` is fed unnegated** on this plant (measured, r = +0.998). Other kites in
   the ecosystem negate; that does not transfer.
 - **The pattern must be flown low and wide.** The V3's minimum angular turn radius is
@@ -328,8 +331,9 @@ parameter (`RunSetup{S}`) built by the caller's `init_model`:
 
 ## Current state
 
-- Branch `main`. V3Kite is at `v2.0.0`, sourced from its `v2.0.0` tag
-  (`url`/`rev`, committable); this needs KiteUtils 0.13, SymbolicAWEModels 0.20,
+- V3Kite, SymbolicAWEModels and KiteViewers are sourced from branches (`url`/`rev`)
+  until their releases: V3Kite's KiteGeometry port, SymbolicAWEModels `main` and the
+  KiteViewers branch allowing KiteUtils 0.14. This needs KiteUtils 0.14, KiteGeometry 0.7,
   VortexStepMethod 6 and KiteViewers 0.7.
 
 ## Coding conventions
