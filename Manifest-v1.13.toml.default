@@ -4152,7 +4152,7 @@ version = "1.29.0"
 
 [[deps.V3Kite]]
 deps = ["AtmosphericModels", "CSV", "DataFrames", "Dates", "DiscretePIDs", "HDF5", "KitePodModels", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "ModelingToolkit", "ModelingToolkitBase", "Parameters", "PrecompileTools", "Printf", "REPL", "Rotations", "Serialization", "StaticArrays", "Statistics", "SymbolicAWEModels", "SymbolicIndexingInterface", "UnPack", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "bca676e12d897fdb83677fdafa596d88db4e51b8"
+git-tree-sha1 = "eaaf2124eb4407a5f75371c2ae3789c3631b5d94"
 repo-rev = "agent/86-v3kite-jl-build-the-v3-kites-on-symbolic"
 repo-url = "https://github.com/OpenSourceAWE/V3Kite.jl"
 uuid = "4caac9c8-c726-438f-ab10-3553e918eab1"
