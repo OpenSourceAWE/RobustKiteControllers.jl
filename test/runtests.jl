@@ -37,6 +37,7 @@ ts = @testset verbose=true "RobustKiteControllers.jl" begin
     include("test_opt_conditions.jl")
     include("test_settings_files.jl")
     include("test_run_log.jl")
+    include("test_install_awetrim.jl")
     # V5 of oldplans/Plan_model_validation.md: course_loop_model.jl, no simulation.
     include("test_course_loop_model.jl")
     # Also the examples, which the tests do not run: a syntax error there shows up late otherwise.
