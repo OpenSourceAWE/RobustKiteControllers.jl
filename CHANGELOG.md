@@ -189,8 +189,10 @@
 
 ### Fixed
 
-- `bin/install_awetrim` stops at its prerequisite check, before cloning, on a Python without
-  `ensurepip` (Debian without `python3-venv`), instead of failing later to create the venv.
+- `bin/install_awetrim` on a Python without `ensurepip` (Debian's `python3` without
+  `python3-venv`) cloned AWETrim and then failed to create the venv. It now creates the
+  venv with `uv venv --seed` when `uv` is installed, and otherwise stops before cloning
+  with the apt hint. A venv left without pip by such a failure is rebuilt on the next run.
 - Replays failed with `KeyError "reply"` when a re-identified plant put the archived
   startup path below `min_feasibility_margin`: the retry ladder asked for answers the
   archive does not hold. A replay now flies the archived path as installed.

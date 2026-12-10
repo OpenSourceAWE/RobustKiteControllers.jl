@@ -10,13 +10,15 @@
 #
 # AWETrim is a Python project, so it gets its own venv with the dev and server
 # extras installed in editable mode; bin/run_server (here and in AWETrim) expects
-# exactly that layout: ../AWETrim/venv/bin/python.
+# exactly that layout: ../AWETrim/venv/bin/python. The venv is made with python3's
+# venv module, which needs ensurepip (Debian/Ubuntu: python3-venv), or else with
+# `uv venv --seed` on the same python3. With neither, the script stops before cloning.
 #
 # The checkout is a sibling of this repository, not a subdirectory, so it is
 # shared with the other workspaces that talk to the same server.
 #
 # Re-running the script is safe: an existing checkout is fetched and moved to REV
-# (a detached HEAD) rather than re-cloned, and the venv is only created if it is missing.
+# (a detached HEAD) rather than re-cloned, and the venv is only created if it has no pip.
 # A checkout with local modifications is left alone apart from the dependency install.
 #
 # At the end the optimizer's two caches in output/ are cleared (the failed-request
@@ -45,10 +47,16 @@ for cmd in git python3; do
     fi
 done
 
-# Debian ships venv without ensurepip, which "python3 -m venv" needs to install pip
-if ! python3 -c "import venv, ensurepip" >/dev/null 2>&1; then
-    echo "ERROR: the python3 venv or ensurepip module is missing." >&2
+if [[ -x $TARGET/venv/bin/pip ]]; then
+    MAKE_VENV=()
+elif python3 -c "import venv, ensurepip" >/dev/null 2>&1; then
+    MAKE_VENV=(python3 -m venv venv)
+elif command -v uv >/dev/null 2>&1; then
+    MAKE_VENV=(uv venv --seed --python "$(command -v python3)" venv)
+else
+    echo "ERROR: python3 cannot create a venv: its venv or ensurepip module is missing." >&2
     echo "On Debian/Ubuntu install it with:  sudo apt install python3-venv" >&2
+    echo "or install uv (https://docs.astral.sh/uv/) and run this script again." >&2
     exit 1
 fi
 
@@ -75,9 +83,10 @@ cd "$TARGET"
 echo "AWETrim at $(git rev-parse --short HEAD) ($(git log -1 --format=%cd --date=short))"
 
 # --- virtual environment ------------------------------------------------------
-if [[ ! -x venv/bin/python ]]; then
-    echo "Creating the virtual environment in $(pwd)/venv ..."
-    python3 -m venv venv
+if (( ${#MAKE_VENV[@]} )); then
+    echo "Creating the virtual environment in $(pwd)/venv with: ${MAKE_VENV[*]}"
+    rm -rf venv
+    "${MAKE_VENV[@]}"
 fi
 echo "Using $(venv/bin/python --version)"
 
