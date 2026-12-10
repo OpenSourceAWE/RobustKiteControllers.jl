@@ -189,6 +189,8 @@
 
 ### Fixed
 
+- `bin/install_awetrim` stops at its prerequisite check, before cloning, on a Python without
+  `ensurepip` (Debian without `python3-venv`), instead of failing later to create the venv.
 - Replays failed with `KeyError "reply"` when a re-identified plant put the archived
   startup path below `min_feasibility_margin`: the retry ladder asked for answers the
   archive does not hold. A replay now flies the archived path as installed.

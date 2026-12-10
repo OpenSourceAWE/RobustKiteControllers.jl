@@ -45,8 +45,9 @@ for cmd in git python3; do
     fi
 done
 
-if ! python3 -c "import venv" >/dev/null 2>&1; then
-    echo "ERROR: the python3 venv module is missing." >&2
+# Debian ships venv without ensurepip, which "python3 -m venv" needs to install pip
+if ! python3 -c "import venv, ensurepip" >/dev/null 2>&1; then
+    echo "ERROR: the python3 venv or ensurepip module is missing." >&2
     echo "On Debian/Ubuntu install it with:  sudo apt install python3-venv" >&2
     exit 1
 fi
