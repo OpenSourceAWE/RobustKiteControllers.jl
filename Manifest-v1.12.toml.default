@@ -3523,7 +3523,7 @@ version = "0.2.8"
 
 [[deps.SymbolicAWEModels]]
 deps = ["ADTypes", "AtmosphericModels", "ControlSystemsBase", "DataInterpolations", "Dates", "DocStringExtensions", "ForwardDiff", "KiteGeometry", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "LinearSolve", "Logging", "ModelingToolkit", "NonlinearSolve", "NonlinearSolveQuasiNewton", "OrderedCollections", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "OrdinaryDiffEqNonlinearSolve", "Parameters", "Pkg", "PrecompileTools", "Printf", "RecipesBase", "Reexport", "SHA", "Serialization", "SparseArrays", "StaticArrays", "Statistics", "SteadyStateDiffEq", "Suppressor", "SymbolicIndexingInterface", "SymbolicUtils", "Symbolics", "TOML", "Timers", "UnPack", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "480578da6a84b25706cec3f165f4be0e7b371c5b"
+git-tree-sha1 = "8483e11d67c233ae3ec71ed8c8bf3b3e3c5fb901"
 repo-rev = "main"
 repo-url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"
 uuid = "9c9a347c-5289-41db-a9b9-25ccc76c3360"
@@ -3755,7 +3755,7 @@ version = "1.29.0"
 
 [[deps.V3Kite]]
 deps = ["AtmosphericModels", "CSV", "DataFrames", "Dates", "DiscretePIDs", "HDF5", "KitePodModels", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "ModelingToolkit", "ModelingToolkitBase", "Parameters", "PrecompileTools", "Printf", "REPL", "Rotations", "Serialization", "StaticArrays", "Statistics", "SymbolicAWEModels", "SymbolicIndexingInterface", "UnPack", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "60296deea89425c025ae2240314988d0eea12b9c"
+git-tree-sha1 = "636a2389db2ff3357a96a3c0fbca57dfa7f528f6"
 repo-rev = "agent/86-v3kite-jl-build-the-v3-kites-on-symbolic"
 repo-url = "https://github.com/OpenSourceAWE/V3Kite.jl"
 uuid = "4caac9c8-c726-438f-ab10-3553e918eab1"
