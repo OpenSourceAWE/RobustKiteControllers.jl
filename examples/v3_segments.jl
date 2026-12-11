@@ -16,16 +16,16 @@ viewer — so the exported table and the drawn one cannot disagree.
 longer a constructor parameter, so the classification is structural, using the
 same wing test the package's own validation uses:
 
-1. a segment belonging to a tether (`tether.segment_idxs`) is `tether`,
-2. of the rest, one with both endpoints on the wing (`point.is_wing_node`, i.e. a
-   member of a twist surface) is `wing` — the leading-edge tubes, struts,
+1. a segment belonging to a tether (`tether.segments`) is `tether`,
+2. of the rest, one with both endpoints on the wing (`wing_node`, i.e. a point of
+   one of its spanwise stations) is `wing` — the leading-edge tubes, struts,
    trailing-edge wires and diagonal springs,
 3. everything else is `bridle`, from the wing attachment points down to the KCU,
    including the pulley halves and the power/steering tapes.
 
 For the V3 that gives 46 wing, 43 bridle and 6 tether segments.
 
-Takes a built `SystemStructure` and nothing else: the caller supplies the integer
+Takes a `SystemDefinition` and nothing else: the caller supplies the integer
 code of each type name, so this file needs neither a viewer nor GLMakie.
 """
 
@@ -37,20 +37,21 @@ Indices of every segment that belongs to one of the tethers.
 function tether_segment_idxs(sys_struct)
     idxs = Set{Int}()
     for tether in sys_struct.tethers
-        union!(idxs, tether.segment_idxs)
+        union!(idxs, tether.segments)
     end
     idxs
 end
 
 """
-    segment_type(sys_struct, segment, tether_idxs) -> String
+    segment_type(sys_struct, idx, tether_idxs) -> String
 
-Classify `segment` as `"tether"`, `"wing"` or `"bridle"`; `tether_idxs` is the
+Classify segment `idx` as `"tether"`, `"wing"` or `"bridle"`; `tether_idxs` is the
 set of indices of all segments belonging to a tether.
 """
-function segment_type(sys_struct, segment, tether_idxs)
-    segment.idx in tether_idxs && return "tether"
-    all(sys_struct.points[i].is_wing_node for i in segment.point_idxs) && return "wing"
+function segment_type(sys_struct, idx, tether_idxs)
+    idx in tether_idxs && return "tether"
+    all(i -> SymbolicAWEModels.wing_node(sys_struct, i), sys_struct.segments[idx].points) &&
+        return "wing"
     return "bridle"
 end
 
@@ -61,7 +62,7 @@ Type of every segment of `sys_struct`, in segment order.
 """
 function segment_types(sys_struct)
     tether_idxs = tether_segment_idxs(sys_struct)
-    [segment_type(sys_struct, segment, tether_idxs) for segment in sys_struct.segments]
+    [segment_type(sys_struct, idx, tether_idxs) for idx in eachindex(sys_struct.segments)]
 end
 
 """
@@ -75,7 +76,7 @@ function segment_matrix(sys_struct, type_code)
     types = segment_types(sys_struct)
     segments = Matrix{Int64}(undef, length(types), 3)
     for (i, (segment, type)) in enumerate(zip(sys_struct.segments, types))
-        segments[i, 1], segments[i, 2] = segment.point_idxs
+        segments[i, 1], segments[i, 2] = segment.points
         segments[i, 3] = type_code[type]
     end
     segments

@@ -112,11 +112,14 @@ course. These guards prevent it:
   order, the new Q is walked to over a few steps rather than jumped to. The rate limit is off
   only while the kite is off the path (the search is global).
 
-Bearing convention throughout: **`0` = towards zenith, positive towards larger azimuth**, which
-makes `chi_set` directly comparable to `SysState.heading`. [`path_tangent`](@ref) returns the
-traversal direction at Q and is used as the entry reference. With the kite almost directly
-above the pattern, the great-circle course to any attractor is "straight down" and its sign is
-numerical noise, while the tangent is always well defined.
+Bearing convention throughout: **`0` = towards zenith, positive towards larger azimuth**,
+which makes `chi_set` directly comparable to `SysState.heading`. The azimuth is the guidance
+azimuth ([`guidance_azimuth`](@ref)): KiteUtils' azimuth mirrored, since KiteUtils counts it
+anti-clockwise seen from above and a positive heading flies the kite clockwise.
+[`path_tangent`](@ref) returns the traversal direction at Q and is used as the entry
+reference. With the kite almost directly above the pattern, the great-circle course to any
+attractor is "straight down" and its sign is numerical noise, while the tangent is always
+well defined.
 
 The **entry** to the pattern is not part of the guidance. It is the phase ladder of the course
 controller (§3), see [reelout\_state\_machine.md](https://github.com/OpenSourceAWE/RobustKiteControllers.jl/blob/main/docs/reelout_state_machine.md).

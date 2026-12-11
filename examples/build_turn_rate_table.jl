@@ -251,7 +251,7 @@ function _fly_relay(depower, a; az_reverse::Real, el_hold_tilt::Real, v_wind::Re
                 rel_steering = -a
             end
             if t > T_START + s.dt
-                az = rad2deg(s.sys_state.azimuth)
+                az = rad2deg(guidance_azimuth(s.sys_state.azimuth))
                 side > 0 && az > az_reverse && (side = -1.0)
                 side < 0 && az < -az_reverse && (side = 1.0)
                 center = clamp(heading_center + el_hold_gain * (rad2deg(s.sys_state.elevation) - el_hold),
