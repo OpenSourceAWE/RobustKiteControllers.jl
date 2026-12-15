@@ -1,8 +1,26 @@
 # Changelog
 
-## Unreleased
+## v0.6.0 - 2026-12-15
+
+The version the paper "Robust Flight Path and Winch Control of Kite Power Systems using
+Optimal Flight Path Planning" refers to; its results were produced with the tag
+`paper-results-2026-12-01`, which this release contains (later commits are docs only).
 
 ### Changed
+
+- The package is renamed from SimpleKiteControllers to RobustKiteControllers (same UUID).
+- The plant flies without wing drag again: `wing_drag_coeff` 0.0 in both kite settings
+  files, and every value identified on the kite with drag (turn-rate table, course-loop
+  model, kite correction, depower conversion, course link) is back to the 2026-10-02
+  identification without it (#24). The wing-drag entries below are superseded.
+- `attractor_lead_time` 1.05 → 1.19 s (`retune_guided.jl`): on the 2026-11-05 ROM the
+  worst guided disk margin rises from 0.453 to 0.513 (Cabauw 10 m/s). The lower limit of
+  the attractor arc stays a fixed arc length (∝ 1/L as an angle); replays against a fixed
+  8.25° are in the tuning log, 2026-12-01 (#29).
+- The stability rating of `stability_opt_reelout.jl` ends at the soft stop or the parking
+  climb, whichever comes first (`soft_stop_time`); below 4 m/s the soft stop was rated as
+  well. A replay (`replay_paths`) no longer runs the startup wind ramp (#28).
+- `create_sys_image.jl` asks for 5 GB more RAM + pagefile on Windows (#22).
 
 - Flies against AWETrim's 2026-11-05 LEI-V3 ROM (`rom_config_aerostructural.yaml`), which
   needs AWETrim with the reel-out angle-of-attack box from the ROM's validity
@@ -114,6 +132,7 @@
 
 ### Added
 
+- `clear_opt_failures` and `clear_opt_chain_cache` are exported (#23).
 - `bin/update_default_manifests [--update]` refreshes `Manifest-v1.12.toml.default` and
   `Manifest-v1.13.toml.default`, each only after precompilation and tests pass on that
   Julia version.
