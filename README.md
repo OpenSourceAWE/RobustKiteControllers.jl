@@ -180,6 +180,10 @@ re-plots that log without re-simulating.
   states of `examples/simple_reelout.jl`, with the transition conditions
 - [docs/fig8_tuning_log.md](docs/fig8_tuning_log.md) — the dated record of the parameter
   experiments behind the shipped tuning, including which levers turned out to be dead ends
+- [docs/turn_rate_table.md](docs/turn_rate_table.md) — how the paper's turn-rate table is
+  identified and how its numbers map to `data/turn_rate_coeffs.yaml`
+- [docs/stability_table.md](docs/stability_table.md) — how the paper's table of stability
+  margins is computed from the archived reel-out runs
 - [docs/ScratchUsage.md](docs/ScratchUsage.md) — startup cost and where the generated model and
   settling caches land
 - [docs/TrajectoryOptimization.md](docs/TrajectoryOptimization.md) — notes on the trajectory
