@@ -2983,7 +2983,7 @@ version = "0.4.56"
 deps = ["AtmosphericModels", "Dates", "DiscretePIDs", "DocStringExtensions", "HTTP", "JSON3", "KiteUtils", "LinearAlgebra", "OrderedCollections", "Parameters", "Printf", "SHA", "StaticArrays", "Statistics", "StructTypes", "WinchControllers", "YAML"]
 path = "."
 uuid = "6b1669b4-da33-4b52-bbac-669bd9da52ef"
-version = "0.5.1"
+version = "0.6.0"
 weakdeps = ["ControlSystemsBase"]
 
     [deps.RobustKiteControllers.extensions]
@@ -3522,8 +3522,8 @@ uuid = "fd094767-a336-5f1f-9728-57cf17d0bbfb"
 version = "0.2.8"
 
 [[deps.SymbolicAWEModels]]
-deps = ["ADTypes", "AtmosphericModels", "ControlSystemsBase", "DataInterpolations", "Dates", "DocStringExtensions", "ForwardDiff", "KiteGeometry", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "LinearSolve", "Logging", "ModelingToolkit", "NonlinearSolve", "NonlinearSolveQuasiNewton", "OrderedCollections", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "OrdinaryDiffEqNonlinearSolve", "Parameters", "Pkg", "PrecompileTools", "Printf", "RecipesBase", "Reexport", "SHA", "Serialization", "SparseArrays", "StaticArrays", "Statistics", "SteadyStateDiffEq", "Suppressor", "SymbolicIndexingInterface", "SymbolicUtils", "Symbolics", "TOML", "Timers", "UnPack", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "9e6438827e8467def8195ad26fa8054ee29677d3"
+deps = ["ADTypes", "AtmosphericModels", "DataInterpolations", "Dates", "DocStringExtensions", "ForwardDiff", "KiteGeometry", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "LinearSolve", "ModelingToolkit", "OrderedCollections", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "Parameters", "Pkg", "PrecompileTools", "Printf", "Reexport", "SHA", "Serialization", "SparseArrays", "StaticArrays", "Statistics", "Suppressor", "SymbolicIndexingInterface", "SymbolicUtils", "Symbolics", "TOML", "VortexStepMethod", "YAML"]
+git-tree-sha1 = "178803c9863ee8e805cdfeb3de778d920c75db93"
 repo-rev = "main"
 repo-url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"
 uuid = "9c9a347c-5289-41db-a9b9-25ccc76c3360"
