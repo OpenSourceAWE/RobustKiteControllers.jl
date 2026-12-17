@@ -23,9 +23,6 @@ With `pad_final_time` the run gets room for a full phase 5 (`fcs.reelout.final_t
 the tape's rate limit. `aero_mode` is `ContinuousAero()` or `AeroDirect()`;
 `damping_per_stiffness` [s] is the tether/bridle structural damping as a ratio of
 stiffness, see `simple_fig8.jl`'s docstring.
-
-The wing drag of the project's kite settings is applied after settling and before
-the warm-up, see [`apply_wing_drag!`](@ref).
 """
 function init_model(project, project_set, fcs, wpc, sim_time; turbulence, set_overrides = (),
                     aero_mode = ContinuousAero(), damping_per_stiffness = 0.002,
@@ -44,38 +41,11 @@ function init_model(project, project_set, fcs, wpc, sim_time; turbulence, set_ov
         damping_per_stiffness = damping_per_stiffness,
         elevation = fcs.run.elevation, depower_setpoint = fcs.course.depower_setpoint,
         system_yaml = project, use_turbulence = turbulence, aero_mode = aero_mode,
-        # The warm-up follows below, once the wing drag is in place.
-        sim_time = sim_time, warmup_time = 0.0, remake_model = false)
-    apply_wing_drag!(s, project)
-    # The warm-up must relax against the winch the loop will command.
-    warmup!(s, fcs.run.warmup_time; depower = fcs.course.depower_setpoint,
-            winch_torque = warmup_torque)
+        sim_time = sim_time, warmup_time = fcs.run.warmup_time,
+        warmup_torque = warmup_torque, remake_model = false)
     @info @sprintf("Run: %.0f s at dt = %.4f s (%d steps).", s.steps * s.dt, s.dt, s.steps)
     apply_overrides!(s.kcu.set, set_overrides, "set_overrides", "Settings", "plant")
     return s
-end
-
-"""
-    apply_wing_drag!(s, project)
-
-Apply the `wing_drag_coeff` of `project`'s `kite_settings:` file to the model `s`, which
-V3Kite's `init` reads but does not apply: the projected wing area is split equally over the
-wing nodes, each with that drag coefficient, written to the running model, so the drag acts
-from the next step on. `0` adds none. Every model this package flies goes through it,
-`init_model` and the relay flights of `build_turn_rate_table.jl` alike, so the turn-rate law
-is identified on the plant the runs fly.
-"""
-function apply_wing_drag!(s, project)
-    kite_set = load_kite(project; data_path = project_data_path(project, nothing))
-    kite_set.wing_drag_coeff > 0 || return nothing
-    sys = s.sam.definition
-    wing_nodes = filter(i -> SymbolicAWEModels.wing_node(sys, i), eachindex(sys.points))
-    area = s.sam.aero[1].vsm_aero.projected_area / length(wing_nodes)
-    for i in wing_nodes
-        set_run_value!(s.sam, :points, i, :area, area)
-        set_run_value!(s.sam, :points, i, :drag_coeff, kite_set.wing_drag_coeff)
-    end
-    return nothing
 end
 
 # V3Kite's depower-tape map (calibration.jl), the only one the package converts with.

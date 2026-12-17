@@ -48,7 +48,6 @@ using Statistics
 using Printf
 import Dates
 include(joinpath(@__DIR__, "winch_adapter.jl"))  # winch_torque!: V3Kite is torque-only
-include(joinpath(@__DIR__, "model_setup.jl"))    # apply_wing_drag!: the wing drag the runs fly with
 
 @info "validate_lift_drag.jl: lift and drag of the parked V3Kite vs. AWETrim's ROM at the \
        same power tape and apparent wind speed, saved for show_validation.jl."
@@ -159,7 +158,6 @@ function fly_points(points; t_trim, t_avg)
              depower_setpoint = PARK.depower, dt = PARK.dt,
              sim_time = length(points) * (t_trim + t_avg) + 1.0,
              system_yaml = project_file(PARK.project), use_turbulence = 0.0, remake_model = false)
-    apply_wing_drag!(s, project_file(PARK.project))
     l0 = s.sys_state.l_tether[1]
     wpc = WinchPosController(WCSettings(; dt = s.dt); dt = s.dt)
     pid = create_heading_pid(; K = HEADING.P, Ti = HEADING.I, Td = HEADING.D, dt = s.dt,

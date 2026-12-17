@@ -2,8 +2,7 @@
 
 Findings of 2026-10-06: the turn-rate coefficients `c1` and `c2` identified at a
 fixed, low depower for four values of the parasitic wing drag coefficient
-(`wing_drag_coeff`, the extra CD spread over the 20 wing nodes, see
-`apply_wing_drag!` in `examples/model_setup.jl`).
+(`wing_drag_coeff`, the extra CD spread over the 20 wing nodes).
 
 ## Summary
 
