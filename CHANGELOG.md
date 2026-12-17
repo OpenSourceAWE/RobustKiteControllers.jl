@@ -16,8 +16,7 @@
 - `compress.jl` cuts every `SysState` field sized by the position slots, found from the
   type, instead of a fixed list of twelve; KiteUtils 0.14 has twenty-four.
 - The examples leave the kite settings' `wing_drag_coeff` to V3Kite, which spreads it over
-  the wing nodes when it builds the model, and from the branch of OpenSourceAWE/V3Kite.jl#115
-  until that is released; `apply_wing_drag!` is gone. A non-zero coefficient now acts
+  the wing nodes when it builds the model; `apply_wing_drag!` is gone. A non-zero coefficient now acts
   during settling as well. Every kite settings file here has 0.0, so no run moves.
 
 ## v0.6.0 - 2026-12-15

@@ -24,19 +24,18 @@ the tape's rate limit. `aero_mode` is `ContinuousAero()` or `AeroDirect()`;
 `damping_per_stiffness` [s] is the tether/bridle structural damping as a ratio of
 stiffness, see `simple_fig8.jl`'s docstring.
 """
-function init_model(project, project_set, fcs, wpc, sim_time; turbulence, set_overrides = (),
-                    aero_mode = ContinuousAero(), damping_per_stiffness = 0.002,
-                    warmup_torque = (m, l) -> winch_torque!(wpc, m, l), pad_final_time = true)
-    # Room for a full phase 5 past the budget: the budget ends a run only BEFORE phase 5,
-    # which then always flies `final_time` (see the loop). At 10 m/s the budget cut it at 19.7 s.
+function init_model(project, project_set, fcs, wpc, sim_time; turbulence,
+                    set_overrides = (), aero_mode = ContinuousAero(),
+                    damping_per_stiffness = 0.002,
+                    warmup_torque = (m, l) -> winch_torque!(wpc, m, l),
+                    pad_final_time = true)
+    # The budget ends a run only before phase 5, which then always flies `final_time`.
     if pad_final_time && !isnothing(sim_time)
         sim_time += isfinite(fcs.reelout.final_time) ? fcs.reelout.final_time : 0.0
     end
-    # No dt: init takes it from the project's settings (sample_freq). project_set.v_wind
-    # keeps the mean wind and the turbulent field (which init builds for it) at the same speed.
-    # No cache_path either: V3Kite's default is where its own precompile workload
-    # compiled the model, and a different model binary costs 40 s of re-JIT in init.
-    s = init(project_set.v_wind, project_set.l_tether; body_start_damping = fcs.run.body_damping,
+    # No cache_path: any model binary but V3Kite's default costs ~40 s of re-JIT in init.
+    s = init(project_set.v_wind, project_set.l_tether;
+        body_start_damping = fcs.run.body_damping,
         body_sim_damping = 0.8 .* fcs.run.body_damping,
         damping_per_stiffness = damping_per_stiffness,
         elevation = fcs.run.elevation, depower_setpoint = fcs.course.depower_setpoint,
@@ -49,4 +48,5 @@ function init_model(project, project_set, fcs, wpc, sim_time; turbulence, set_ov
 end
 
 # V3Kite's depower-tape map (calibration.jl), the only one the package converts with.
-RobustKiteControllers.set_depower_conversion!(l_dp -> depower_length_to_percentage(l_dp) / 100)
+RobustKiteControllers.set_depower_conversion!(
+    l_dp -> depower_length_to_percentage(l_dp) / 100)

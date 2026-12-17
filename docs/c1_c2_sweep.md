@@ -38,8 +38,7 @@ the table's conditions:
 
 Per drag value, the joint fit (`joint_delay_lag_fit`) of the flights that flew the
 full time; standard errors from 20 s blocks (`block_standard_errors`). The drag
-was set by overriding `apply_wing_drag!` in the session; nothing was written to
-the turn-rate table.
+was set per flight in the session; nothing was written to the turn-rate table.
 
 ## Results
 
