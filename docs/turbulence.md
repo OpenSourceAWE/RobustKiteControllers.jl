@@ -2,7 +2,7 @@
 
 Findings of 2026-12-18 from Cabauw 7 m/s with a 150 m reel-out
 (`examples/simple_opt_reelout.jl`, project `system_reelout_cabauw.yaml`), flown at
-`rel_turbulence` 0.272, 0.5 and 1.0. The dated record is in
+`rel_turbulence` 0.272, 0.5, 0.75 and 1.0. The dated record is in
 [fig8_tuning_log.md](fig8_tuning_log.md) under "2026-12-18".
 
 ## Summary
@@ -19,6 +19,9 @@ Findings of 2026-12-18 from Cabauw 7 m/s with a 150 m reel-out
 - **Depower alone can hold the limit, but at a high power cost.** With the phase-4
   force limiter (`pattern_force_extra`) all three levels pass all 10 criteria, at
   −10 %, −20 % and −37 % reel-out power.
+- **A schedule on the turbulence level** picks the limiter's maximum and release
+  rate per run. It keeps the limiter off at 0.272 and the faster release at 0.5,
+  so the cost there drops to 0 % and −9 %.
 
 ## The gusts
 
@@ -66,7 +69,8 @@ maximum reel-out power in phase 4 and "depower" the mean depower in phase 4.
 | **7000 N, release 2e-7** | 0.5 | 7699 N | 17078 W | 26420 W | 0.317 | pass |
 | **7000 N, release 2e-7** | 1.0 | 8029 N | 13327 W | 26345 W | 0.331 | pass |
 
-The bold rows are the settings now in `data/fc_settings_reelout.yaml`.
+The bold rows are the fixed settings in `data/fc_settings_reelout.yaml`; the turbulence
+schedule below overrides the maximum and the release rate per run.
 
 - **Power.** Without the limiter all three levels harvested 21.2-21.6 kW, the two
   higher ones while failing the force criterion. An extra 0.03 of depower costs a
@@ -105,6 +109,35 @@ changes the plant and the winch controller only; the optimizer still plans with
   stays below that bound, because the speed lags the force.
 - `v_sat` stays at 3.5 m/s.
 
+## Turbulence schedule
+
+`turbulence_schedule` (`src/turbulence_schedule.jl`) sets `depower_f4_max` and
+`depower_f4_gain_down` from the run's turbulence level, before the run. The rows are
+in `data/fc_settings_reelout.yaml` (`depower_f4_turbulence`,
+`depower_f4_max_turbulence`, `depower_f4_gain_down_turbulence`); an empty list turns
+the schedule off and the fixed values apply. Between rows the maximum is linear and
+the release rate log-linear; outside them the first or last row holds. With
+`default_turbulence: "default"` the project's own `use_turbulence` is used, and an
+`fcs_overrides` entry of either setting wins over the schedule.
+
+| turbulence | `depower_f4_max` | release rate | peak force | power | peak power | criteria |
+|--|--|--|--|--|--|--|
+| 0.272 | 0 (off) | – | 8025 N | 21573 W | 28054 W | pass |
+| 0.5 | 0.06 | 1e-5 | 8349 N | 19507 W | 28495 W | pass |
+| 0.75 | 0.06 | 2e-7 | 8021 N | 15428 W | 26027 W | pass |
+| 1.0 | 0.06 | 2e-7 | 8029 N | 13327 W | 26345 W | pass |
+
+- **0.75 needs its own row.** At the release rate interpolated between 0.5 and 1.0
+  (1.4e-6) the run failed at 8638 N (16273 W). Log-linear interpolation is too
+  optimistic there.
+- **The 0.5 row has little margin**: 51 N below the limit.
+- **Flown with the schedule:** 0.5 and 0.75. The 0.272 and 1.0 rows are the earlier
+  runs with the same settings.
+- **Between 0.5 and 0.75** the release rate is interpolated and has not been flown.
+- **The level must be known.** In the simulation it is an input; a real controller
+  would have to estimate it. The run summary does not record the values applied,
+  only the run log does ("Turbulence schedule at …").
+
 ## Open
 
 - **Only Cabauw 7 m/s was flown.** The other wind speeds and Maasvlakte have not
@@ -112,9 +145,8 @@ changes the plant and the winch controller only; the optimizer still plans with
 - **A faster winch response.** A higher `v_sat` alone does not help (see above),
   because the drum cannot accelerate within a gust. A force feed-forward that reels
   out faster as soon as the force rises was not tried.
-- **A turbulence-dependent setting** (limiter off or with a faster release at low
-  turbulence) would remove the 10 % cost at 0.272. The controller does not know the
-  turbulence level today.
+- **Estimating the turbulence level** in flight, so the schedule does not need it as
+  an input, for example from the spread of the tether force.
 
 ## Reproducing
 
@@ -132,5 +164,6 @@ archived copies of the settings files do not show these overrides; the run log d
 The runs above are in `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/`. `v07` is
 the newest run, and `v07_2`, `v07_3`, … are older runs, newest first. The `v_sat` runs at 3.8 and 4.0 m/s are
 in `output/archives/2026-12-18_150543` and `2026-12-18_150336`; the 3.65 m/s run
-was not archived. `output/` is
+was not archived. The schedule runs are `2026-12-18_151513` (0.5), `_151943` (0.75,
+interpolated) and `_152149` (0.75, release 2e-7). `output/` is
 not tracked by git. Each run folder carries copies of the settings files it flew with.
