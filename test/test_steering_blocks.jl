@@ -22,8 +22,9 @@ using LinearAlgebra: norm
                  set_path!(fec, path...; up_loops = fcs.pattern.up_loops);
                  fec)
     new_cc() = CourseController(CourseControllerSettings(fcs; dt = 0.02))
-    # The kite at (azimuth, elevation) [deg], flying east at 25 m/s.
-    kite(az = 5.0, el = 26.0; heading = 0.3, course = 0.4) = (; heading, course, azimuth = deg2rad(az),
+    # The kite at guidance (azimuth, elevation) [deg], with KiteUtils' azimuth, flying east.
+    kite(az = 5.0, el = 26.0; heading = 0.3, course = 0.4) = (; heading, course,
+                                 azimuth = guidance_azimuth(deg2rad(az)),
                                  elevation = deg2rad(el), v_app = 27.0, l_tether = [200.0],
                                  vel_kite = [0.0, 25.0, 0.0], v_reelout = [0.0])
     plant(ss = kite()) = (; ss, dt = 0.02, force = 5000.0)
@@ -99,12 +100,25 @@ using LinearAlgebra: norm
         chi2, az2, el2 = xtrack_input!(st, setup, plant(ss), 51.0, chi, az_a, el_a)
         na, ne = path_normal(fec, attractor_index(fec))
         @test az2 ≈ az_a + na / cosd(el_a) && el2 ≈ el_a + ne
-        @test chi2 ≈ _bearing(ss.azimuth, ss.elevation, deg2rad(az2), deg2rad(el2))
+        @test chi2 ≈ _bearing(guidance_azimuth(ss.azimuth), ss.elevation, deg2rad(az2),
+                              deg2rad(el2))
         # Every step logged: time, offset, the error to the UNSHIFTED path, Q, phase, L, speeds.
         @test st.xt_t == [50.0, 51.0] && st.xt_delta == [0.0, 1.0]
         @test st.xt_d[end] ≈ signed_cross_track(fec, path[1][30], path[2][30])
         @test st.xt_q[end] == fec.last_idx && st.xt_phase == [4, 4] && st.xt_L == [200.0, 200.0]
         @test st.xt_va[end] == 27.0 && st.xt_dp[end] == 0.3 && st.xt_vk[end] == 25.0
+    end
+
+    @testset "a kite logged on an off-centre path is on it in the guidance frame" begin
+        fec = FigureEightController(fcs; dt = 0.02)
+        set_path!(fec, path[1] .+ 15, path[2]; up_loops = fcs.pattern.up_loops)
+        calc_attractor(fec, path[1][30] + 15, path[2][30])
+        setup = (; xtrack_offset = τ -> 0.0, xtrack_phase = 4, fec)
+        st = RunState(; cc = new_cc(), rel_depower_prev = 0.3)
+        set_phase!(st.cc, 4)
+        ss = kite(path[1][30] + 15, path[2][30])
+        xtrack_input!(st, setup, plant(ss), 50.0, 0.0, 0.0, 0.0)
+        @test abs(st.xt_d[end]) < 0.1
     end
 end
 nothing

@@ -191,7 +191,7 @@ function plot_pattern_scenario(scenario_dir::AbstractString; disp::Bool = true,
         end
     end
     hidden(i) = sl.sys_state[i] == 5 || sl.time[i] >= t_hide
-    az_deg = [hidden(i) ? NaN : rad2deg(sl.azimuth[i]) for i in rng]
+    az_deg = [hidden(i) ? NaN : rad2deg(guidance_azimuth(sl.azimuth[i])) for i in rng]
     el_deg = [hidden(i) ? NaN : rad2deg(sl.elevation[i]) for i in rng]
 
     # Reference path: the logged attractor (live, walking every path under re-opt)

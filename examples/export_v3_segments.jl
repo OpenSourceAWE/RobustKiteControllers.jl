@@ -11,7 +11,7 @@ indices of the two points it connects.
 # Where the table comes from
 
 The structure is built from V3Kite's `data/struc_geometry.yaml` with
-`load_sys_struct_from_yaml`, which is the cheap half of `init` — the same YAML
+`load_authoring`, which is the cheap half of `init` — the same YAML
 loader, but no model build, so this runs in a second instead of minutes. What it
 adds over the raw YAML matters here: `expand_auto_tethers!` turns the single
 `tethers:` entry (start point 1, end point 39, `n_segments` 6) into 5
@@ -43,7 +43,7 @@ if Base.active_project() != joinpath(@__DIR__, "Project.toml")
     Pkg.activate(joinpath(@__DIR__))
 end
 
-using V3Kite: v3_data_path, load_sys_struct_from_yaml, set_data_path, Settings, SymbolicAWEModels
+using V3Kite: v3_data_path, load_authoring, set_data_path, Settings, SymbolicAWEModels
 using RobustKiteControllers: project_file, selected_project
 
 # This package's data/ is the default for config file lookups; the model's is asked for by name.
@@ -62,19 +62,16 @@ function export_segments(sys_struct, csv_file)
     types = segment_types(sys_struct)
     open(csv_file, "w") do io
         println(io, "segment,point1,point2,segment_type")
-        for (segment, type) in zip(sys_struct.segments, types)
-            point1, point2 = segment.point_idxs
-            println(io, "$(segment.idx),$point1,$point2,$type")
+        for (idx, (segment, type)) in enumerate(zip(sys_struct.segments, types))
+            point1, point2 = segment.points
+            println(io, "$idx,$point1,$point2,$type")
         end
     end
     return types
 end
 
 project_set = Settings(project_file(selected_project()))
-# AeroNone: the wing's aerodynamics do not touch the topology exported here, and it is the one
-# aero mode that needs no VSM geometry — so no vsm_settings/aero_geometry/polars are loaded.
-sys_struct = load_sys_struct_from_yaml(STRUC_YAML; set=project_set,
-                                       aero_mode=SymbolicAWEModels.AeroNone())
+sys_struct, _ = load_authoring(STRUC_YAML; set = project_set)
 
 output_path = normpath(joinpath(@__DIR__, "..", "output"))
 mkpath(output_path)
