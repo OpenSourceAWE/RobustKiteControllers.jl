@@ -61,18 +61,16 @@ maximum reel-out power in phase 4 and "depower" the mean depower in phase 4.
 | limiter | turbulence | peak force | power | peak power | depower | criteria |
 |--|--|--|--|--|--|--|
 | off | 0.272 | 8025 N | 21573 W | 28054 W | 0.302 | pass |
-| off | 0.5 | 9083 N | 21445 W | 31823 W | 0.302 | fail |
-| off | 1.0 | 12021 N | 21166 W | 42211 W | 0.302 | fail |
 | 7000 N, release 1e-5 | 0.5 | 8337 N | 19507 W | 28341 W | 0.308 | pass |
-| 7000 N, release 1e-5 | 1.0 | 9336 N | 17147 W | 30887 W | 0.313 | fail |
-| 7200 N, release 1e-6 | 1.0 | 8992 N | 15307 W | 29643 W | 0.323 | fail |
 | **7000 N, release 2e-7** | 0.272 | 7377 N | 19336 W | 25273 W | 0.309 | pass |
 | **7000 N, release 2e-7** | 0.5 | 7699 N | 17078 W | 26420 W | 0.317 | pass |
 | **7000 N, release 2e-7** | 1.0 | 8029 N | 13327 W | 26345 W | 0.331 | pass |
 
 The bold rows are the settings now in `data/fc_settings_reelout.yaml`.
 
-- **Power.** An extra 0.03 of depower costs a lot here. Measured power at
+- **Power.** Without the limiter all three levels harvested 21.2-21.6 kW, the two
+  higher ones while failing the force criterion. An extra 0.03 of depower costs a
+  lot here. Measured power at
   turbulence 1.0 is 0.58 of the optimizer's prediction. The mean tether force falls
   to 4.7 kN and the winch leaves `v_sat` (mean 2.81 m/s).
 - **Steering.** At turbulence 1.0 the steering reaches the 0.32 command limit and
@@ -82,13 +80,38 @@ The bold rows are the settings now in `data/fc_settings_reelout.yaml`.
   and the limiter still costs 10 % power. Any reel-out scenario whose force goes
   above 7000 N now flies with more depower.
 
+## Raising `v_sat` as well
+
+Turbulence 1.0 with the limiter as above (release rate 2e-7, max 0.06) and a higher
+reel-out speed limit, set by `wc_overrides = Dict(:v_sat => ...)`. The override
+changes the plant and the winch controller only; the optimizer still plans with
+3.5 m/s. The goal was more power with the peak power at most 30 kW.
+
+| `v_sat` | target | peak force | power | peak power | max speed | criteria |
+|--|--|--|--|--|--|--|
+| 3.5 m/s | 7000 N | 8029 N | 13327 W | 26345 W | 3.50 m/s | pass |
+| 3.65 m/s | 7000 N | 8340 N | 13461 W | 25559 W | 3.66 m/s | pass |
+| 3.8 m/s | 7000 N | 8433 N | 13505 W | 25901 W | 3.82 m/s | fail (force) |
+| 4.0 m/s | 7500 N | 8710 N | 15238 W | 31187 W | 3.94 m/s | fail (force, peak power) |
+
+- **A higher `v_sat` does not lower the peaks.** At the same 7000 N target the peak
+  force rose from 8029 to 8433 N, and power gained only 1 %. The spikes last about
+  0.3 s, too short for the drum to speed up, and the extra depower keeps the mean
+  reel-out speed near 2.8 m/s, so the limit is rarely reached.
+- **Power came only with a higher target.** At 4.0 m/s and 7500 N the run harvested
+  15.2 kW, but broke both the force limit and the 30 kW peak power.
+- **A static bound on the peak power.** On the reel-out law `v = kv·√F` the power is
+  `kv·F^1.5`, which is 30 kW at about 8150 N and 3.68 m/s. The measured peak power
+  stays below that bound, because the speed lags the force.
+- `v_sat` stays at 3.5 m/s.
+
 ## Open
 
 - **Only Cabauw 7 m/s was flown.** The other wind speeds and Maasvlakte have not
   been re-flown with the limiter.
-- **The winch side was not tried.** The peaks exist because the reel-out speed is
-  saturated. A higher `v_sat`, or a force limit that can reel out faster during a
-  gust, would attack the cause rather than give up lift all the time.
+- **A faster winch response.** A higher `v_sat` alone does not help (see above),
+  because the drum cannot accelerate within a gust. A force feed-forward that reels
+  out faster as soon as the force rises was not tried.
 - **A turbulence-dependent setting** (limiter off or with a faster release at low
   turbulence) would remove the 10 % cost at 0.272. The controller does not know the
   turbulence level today.
@@ -102,6 +125,12 @@ wind speed to 7.0, then run
 run_example("simple_opt_reelout.jl"; show_plots = false)
 ```
 
+The `v_sat` runs take `wc_overrides = Dict(:v_sat => 3.8)` (and
+`fcs_overrides = Dict(:depower_f4_target => 7500.0)`) as further keywords. The
+archived copies of the settings files do not show these overrides; the run log does.
+
 The runs above are in `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/`. `v07` is
-the newest run, and `v07_2`, `v07_3`, … are older runs, newest first. `output/` is
+the newest run, and `v07_2`, `v07_3`, … are older runs, newest first. The `v_sat` runs at 3.8 and 4.0 m/s are
+in `output/archives/2026-12-18_150543` and `2026-12-18_150336`; the 3.65 m/s run
+was not archived. `output/` is
 not tracked by git. Each run folder carries copies of the settings files it flew with.
