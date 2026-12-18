@@ -1,6 +1,6 @@
 # Turbulence: force peaks in the figure-eight and the phase-4 force limiter
 
-Findings of 2026-12-18 from Cabauw 6, 7 and 8 m/s with a 150 m reel-out
+Findings of 2026-12-18 from Cabauw 5, 6, 7 and 8 m/s with a 150 m reel-out
 (`examples/simple_opt_reelout.jl`, project `system_reelout_cabauw.yaml`), flown at
 `rel_turbulence` 0, 0.272, 0.5, 0.75 and 1.0. The dated record is in
 [fig8_tuning_log.md](fig8_tuning_log.md) under "2026-12-18".
@@ -20,8 +20,9 @@ Findings of 2026-12-18 from Cabauw 6, 7 and 8 m/s with a 150 m reel-out
   force limiter (`pattern_force_extra`) all three levels pass all 10 criteria, at
   −10 %, −20 % and −37 % reel-out power.
 - **A schedule on the turbulence level** picks the limiter's maximum, release rate
-  and target per run. With it every level passes at 6, 7 and 8 m/s, at 98-100 % of
-  the turbulence-free power at 0.272, 72-79 % at 0.5 and 50-55 % at 1.0.
+  and target per run. With it, and the limiter running from phase 3 on, every level
+  passes at 5, 6, 7 and 8 m/s, at 98-101 % of the turbulence-free power at 0.272,
+  72-79 % at 0.5 and 51-53 % at 1.0.
 
 ## The gusts
 
@@ -39,8 +40,9 @@ keep a margin from the gusts before.
 `pattern_force_extra` (`src/loop_decisions.jl`) integrates the tether force
 against `depower_f4_target`. It winds up with `depower_f4_gain_up` above the target
 and releases it with `depower_f4_gain_down` below it. The result stays between 0 and
-`depower_f4_max`. `depower_command!` adds it to the optimizer's depower in phase 4
-only. The settings are in the `reelout:` section of `data/fc_settings_reelout.yaml`;
+`depower_f4_max`. `depower_command!` adds it to the optimizer's depower in phases 3
+and 4, so a margin is already built when the first lap starts (see 5 m/s below). The
+settings are in the `reelout:` section of `data/fc_settings_reelout.yaml`;
 `depower_f4_max: 0` turns the limiter off.
 
 | setting | value |
@@ -66,35 +68,40 @@ all 10 criteria.
 
 | wind | turbulence | limiter | peak force | power | power [%] | peak power | depower |
 |--|--|--|--|--|--|--|--|
+| 5 m/s | 0 | off | 7640 N | 22622 W | 100.0 | 26736 W | 0.226 |
+| 5 m/s | 0.272 | off | 8196 N | 22840 W | 101.0 | 28684 W | 0.226 |
+| 5 m/s | 0.5 | 7000 N, release 2e-7 | 7647 N | 17723 W | 78.3 | 26364 W | 0.248 |
+| 5 m/s | 0.75 | 7000 N, release 2e-7 | 8284 N | 14000 W | 61.9 | 28648 W | 0.265 |
+| 5 m/s | 1.0 | 6500 N, release 2e-7 | 8273 N | 11686 W | 51.7 | 28302 W | 0.278 |
 | 6 m/s | 0 | off | 7576 N | 23838 W | 100.0 | 26512 W | 0.267 |
 | 6 m/s | 0.272 | off | 8203 N | 23805 W | 99.9 | 28668 W | 0.267 |
 | 6 m/s | 0.5 | 7000 N, release 2e-7 | 7862 N | 17051 W | 71.5 | 27500 W | 0.290 |
-| 6 m/s | 0.75 | 7000 N, release 2e-7 | 8175 N | 14931 W | 62.6 | 28658 W | 0.298 |
-| 6 m/s | 1.0 | 6500 N, release 2e-7 | 7940 N | 11888 W | 49.9 | 27739 W | 0.314 |
+| 6 m/s | 0.75 | 7000 N, release 2e-7 | 8205 N | 14910 W | 62.5 | 28740 W | 0.298 |
+| 6 m/s | 1.0 | 6500 N, release 2e-7 | 7718 N | 12232 W | 51.3 | 26166 W | 0.311 |
 | 7 m/s | 0 | off | 7086 N | 21931 W | 100.0 | 24717 W | 0.302 |
 | 7 m/s | 0.272 | off | 8025 N | 21573 W | 98.4 | 28054 W | 0.302 |
 | 7 m/s | 0.5 | 7000 N, release 2e-7 | 7699 N | 17112 W | 78.0 | 26420 W | 0.317 |
-| 7 m/s | 0.75 | 7000 N, release 2e-7 | 8021 N | 15428 W | 70.3 | 26027 W | 0.322 |
-| 7 m/s | 1.0 | 6500 N, release 2e-7 | 7544 N | 11633 W | 53.0 | 24435 W | 0.340 |
+| 7 m/s | 0.75 | 7000 N, release 2e-7 | 8021 N | 15373 W | 70.1 | 26027 W | 0.322 |
+| 7 m/s | 1.0 | 6500 N, release 2e-7 | 7511 N | 11667 W | 53.2 | 23946 W | 0.339 |
 | 8 m/s | 0 | off | 6739 N | 20747 W | 100.0 | 23144 W | 0.331 |
 | 8 m/s | 0.272 | off | 7651 N | 20583 W | 99.2 | 25409 W | 0.331 |
-| 8 m/s | 0.5 | 7000 N, release 2e-7 | 7632 N | 16288 W | 78.5 | 25446 W | 0.346 |
-| 8 m/s | 0.75 | 7000 N, release 2e-7 | 8067 N | 14086 W | 67.9 | 26486 W | 0.357 |
-| 8 m/s | 1.0 | 6500 N, release 2e-7 | 8193 N | 11450 W | 55.2 | 28201 W | 0.371 |
+| 8 m/s | 0.5 | 7000 N, release 2e-7 | 7606 N | 16294 W | 78.5 | 25460 W | 0.346 |
+| 8 m/s | 0.75 | 7000 N, release 2e-7 | 8002 N | 14513 W | 70.0 | 26067 W | 0.354 |
+| 8 m/s | 1.0 | 6500 N, release 2e-7 | 7985 N | 11011 W | 53.1 | 23731 W | 0.374 |
 
 - **Power.** Without the limiter the 7 m/s runs at 0.272, 0.5 and 1.0 harvested
   21.2-21.6 kW, the two higher ones while failing the force criterion. An extra
-  0.03-0.04 of depower costs a lot here, because the winch then leaves `v_sat` and
+  0.03-0.06 of depower costs a lot here, because the winch then leaves `v_sat` and
   the force falls with it.
 - **Steering.** At turbulence 1.0 the steering reaches the 0.32 command limit and
   the steering tape is rate-limited up to 15 % of the time. RMS cross-track error is
-  0.90-1.05° in every run except 8 m/s at 1.0 (1.60°).
-- **Margins.** The closest to the 8400 N limit are 6 m/s at 0.272 (197 N, limiter
-  off), 8 m/s at 1.0 (207 N) and 6 m/s at 0.75 (225 N). At 6 m/s and 1.0 the extra
+  0.68-1.08° in every run except 8 m/s at 1.0 (1.54°).
+- **Margins.** The closest to the 8400 N limit are 5 m/s at 0.75 (116 N) and at 1.0
+  (127 N), then 6 m/s at 0.272 (197 N, limiter off). At 5 and 8 m/s and 1.0 the extra
   depower reaches its 0.06 maximum, so there is no reserve left. Peak power stays
-  below 30 kW everywhere.
-- **The relative cost is highest at 6 m/s**: 71.5 % at 0.5 and 49.9 % at 1.0, against
-  78-79 % and 53-55 % at 7 and 8 m/s.
+  below 30 kW everywhere (at most 28.7 kW).
+- **The relative cost is highest at 6 m/s**: 71.5 % at 0.5, against 78-79 % at 5, 7
+  and 8 m/s. At 1.0 all four wind speeds keep 51-53 %.
 
 ## Raising `v_sat` as well
 
@@ -152,12 +159,20 @@ How the rows were found (all failures are on the 8400 N force criterion):
 | 7 m/s | 1.0 | target 7000 N | 8029 N | 13327 W | pass |
 | 8 m/s | 1.0 | target 7000 N | 8663 N | 12088 W | fail |
 | 8 m/s | 1.0 | target 6500 N | 8193 N | 11450 W | pass |
+| 5 m/s | 1.0 | target 6500 N | 8559 N | 11778 W | fail |
+| 5 m/s | 1.0 | max 0.08 | 8559 N | 10844 W | fail |
+| 5 m/s | 1.0 | limiter from phase 3 | 8273 N | 11686 W | pass |
 
 - **The fast release at 0.5 holds at 7 m/s only.** At 8 m/s it fails, so 0.5 flies
   2e-7, which costs 7 m/s 2.4 kW (19507 → 17112 W).
 - **At 1.0 the 8 m/s peaks come early** (t = 19.5 and 29 s), while the extra depower
   is still building. A lower target builds it sooner; at 7 m/s that costs 1.7 kW
   (13327 → 11633 W).
+- **At 5 m/s and 1.0 the only peak above 7.2 kN comes 2 s into the first lap**
+  (t = 20.4 s), at an extra depower of 0.016. A higher maximum cannot reach it; running
+  the limiter from phase 3 on, where the force already passes 7 kN, can. The re-flown
+  runs at 5-8 m/s with the limiter from phase 3 all pass; their power moved by −4 to
+  +3 %.
 - **0.75 needs its own row**: log-linear interpolation between 0.5 and 1.0 was too
   optimistic before 0.5 moved to 2e-7.
 - **Between 0.272 and 0.5** the release rate and the maximum are interpolated and have
@@ -168,7 +183,7 @@ How the rows were found (all failures are on the 8400 N force criterion):
 
 ## Open
 
-- **Only Cabauw 6, 7 and 8 m/s were flown.** The other wind speeds and Maasvlakte have
+- **Only Cabauw 5, 6, 7 and 8 m/s were flown.** The other wind speeds and Maasvlakte have
   not been re-flown with the limiter. The schedule is keyed on turbulence only; one
   that also used the wind speed could give 7 m/s back the faster release at 0.5.
 - **A faster winch response.** A higher `v_sat` alone does not help (see above),
@@ -190,13 +205,19 @@ The `v_sat` runs take `wc_overrides = Dict(:v_sat => 3.8)` (and
 `fcs_overrides = Dict(:depower_f4_target => 7500.0)`) as further keywords. The
 archived copies of the settings files do not show these overrides; the run log does.
 
-The runs with the current schedule are in `output/archives/`: 7 m/s at 0 and 0.75 in
-`2026-12-18_114136` and `_152149`, at 0.272 in
-`output/scenarios_0.272_turb/cabauw/v07_2`, at 0.5 and 1.0 in `_160552` and
-`_160758`; 8 m/s at 0, 0.272 and 0.75 in `_154330`, `_154502` and `_154837`, at 0.5
-and 1.0 in `_160838` and `_160929`; 6 m/s at 0, 0.272, 0.5, 0.75 and 1.0 in
-`_161910`, `_162021`, `_162223`, `_162428` and `_163052`. The `v_sat` runs at 3.8 and 4.0 m/s are in
-`_150543` and `_150336`; the 3.65 m/s run was not archived. Older runs are in
+The runs with the current settings are in `output/archives/`, named `2026-12-18_`
+plus the time below (turbulence 0, 0.272, 0.5, 0.75, 1.0); 7 m/s at 0.272 is in
+`output/scenarios_0.272_turb/cabauw/v07_2`.
+
+| wind | 0 | 0.272 | 0.5 | 0.75 | 1.0 |
+|--|--|--|--|--|--|
+| 5 m/s | 163811 | 163842 | 170547 | 170328 | 170245 |
+| 6 m/s | 161910 | 162021 | 170625 | 170705 | 170931 |
+| 7 m/s | 114136 | – | 171014 | 171101 | 171300 |
+| 8 m/s | 154330 | 154502 | 171459 | 171544 | 171801 |
+
+The `v_sat` runs at 3.8 and 4.0 m/s are `150543` and `150336`; the 3.65 m/s run was not
+archived. Older runs are in
 `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/`, where `v07` is the newest and `v07_2`,
 `v07_3`, … are older, newest first. `output/` is not tracked by git. Each run folder
 carries copies of the settings files it flew with.
