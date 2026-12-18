@@ -64,41 +64,42 @@ first time the force passes the target.
 Cabauw, 150 → 380 m (from 195 m at 3 m/s, by the low-wind schedule), every run with the [turbulence schedule](#turbulence-schedule).
 "Power" is the mean reel-out power, "power [%]" that
 relative to the run without turbulence at the same wind, "peak power" the maximum
-reel-out power in phase 4 and "depower" the mean depower in phase 4. All runs pass
+reel-out power in phase 4, "depower" the mean depower in phase 4 and
+"cross-track" the RMS cross-track error from the optimizer path. All runs pass
 all 10 criteria.
 
-| wind | turbulence | limiter | peak force | power | power [%] | peak power | depower |
-|--|--|--|--|--|--|--|--|
-| 3 m/s | 0 | off | 3224 N | 4528 W | 100.0 | 7197 W | 0.227 |
-| 3 m/s | 0.272 | off | 3430 N | 4595 W | 101.5 | 7482 W | 0.227 |
-| 3 m/s | 0.5 | 7000 N, release 2e-7 | 3583 N | 4640 W | 102.5 | 7782 W | 0.227 |
-| 3 m/s | 0.75 | 7000 N, release 2e-7 | 3706 N | 4737 W | 104.6 | 8438 W | 0.227 |
-| 3 m/s | 1.0 | 6500 N, release 2e-7 | 4042 N | 4754 W | 105.0 | 8758 W | 0.227 |
-| 4 m/s | 0 | off | 5363 N | 11498 W | 100.0 | 15705 W | 0.226 |
-| 4 m/s | 0.272 | off | 5632 N | 11440 W | 99.5 | 16556 W | 0.226 |
-| 4 m/s | 0.5 | 7000 N, release 2e-7 | 6026 N | 11386 W | 99.0 | 18072 W | 0.226 |
-| 4 m/s | 0.75 | 7000 N, release 2e-7 | 6434 N | 11303 W | 98.3 | 19848 W | 0.226 |
-| 4 m/s | 1.0 | 6500 N, release 2e-7 | 6821 N | 11124 W | 96.7 | 21262 W | 0.226 |
-| 5 m/s | 0 | off | 7640 N | 22622 W | 100.0 | 26736 W | 0.226 |
-| 5 m/s | 0.272 | off | 8196 N | 22840 W | 101.0 | 28684 W | 0.226 |
-| 5 m/s | 0.5 | 7000 N, release 2e-7 | 7647 N | 17723 W | 78.3 | 26364 W | 0.248 |
-| 5 m/s | 0.75 | 7000 N, release 2e-7 | 8284 N | 14000 W | 61.9 | 28648 W | 0.265 |
-| 5 m/s | 1.0 | 6500 N, release 2e-7 | 8273 N | 11686 W | 51.7 | 28302 W | 0.278 |
-| 6 m/s | 0 | off | 7576 N | 23838 W | 100.0 | 26512 W | 0.267 |
-| 6 m/s | 0.272 | off | 8203 N | 23805 W | 99.9 | 28668 W | 0.267 |
-| 6 m/s | 0.5 | 7000 N, release 2e-7 | 7862 N | 17051 W | 71.5 | 27500 W | 0.290 |
-| 6 m/s | 0.75 | 7000 N, release 2e-7 | 8205 N | 14910 W | 62.5 | 28740 W | 0.298 |
-| 6 m/s | 1.0 | 6500 N, release 2e-7 | 7718 N | 12232 W | 51.3 | 26166 W | 0.311 |
-| 7 m/s | 0 | off | 7086 N | 21931 W | 100.0 | 24717 W | 0.302 |
-| 7 m/s | 0.272 | off | 8025 N | 21573 W | 98.4 | 28054 W | 0.302 |
-| 7 m/s | 0.5 | 7000 N, release 2e-7 | 7699 N | 17112 W | 78.0 | 26420 W | 0.317 |
-| 7 m/s | 0.75 | 7000 N, release 2e-7 | 8021 N | 15373 W | 70.1 | 26027 W | 0.322 |
-| 7 m/s | 1.0 | 6500 N, release 2e-7 | 7511 N | 11667 W | 53.2 | 23946 W | 0.339 |
-| 8 m/s | 0 | off | 6739 N | 20747 W | 100.0 | 23144 W | 0.331 |
-| 8 m/s | 0.272 | off | 7651 N | 20583 W | 99.2 | 25409 W | 0.331 |
-| 8 m/s | 0.5 | 7000 N, release 2e-7 | 7606 N | 16294 W | 78.5 | 25460 W | 0.346 |
-| 8 m/s | 0.75 | 7000 N, release 2e-7 | 8002 N | 14513 W | 70.0 | 26067 W | 0.354 |
-| 8 m/s | 1.0 | 6500 N, release 2e-7 | 7985 N | 11011 W | 53.1 | 23731 W | 0.374 |
+| wind | turbulence | limiter | peak force | power | power [%] | peak power | depower | cross-track |
+|--|--|--|--|--|--|--|--|--|
+| 3 m/s | 0 | off | 3224 N | 4528 W | 100.0 | 7197 W | 0.227 | 0.47° |
+| 3 m/s | 0.272 | off | 3430 N | 4595 W | 101.5 | 7482 W | 0.227 | 0.46° |
+| 3 m/s | 0.5 | 7000 N, release 2e-7 | 3583 N | 4640 W | 102.5 | 7782 W | 0.227 | 0.46° |
+| 3 m/s | 0.75 | 7000 N, release 2e-7 | 3706 N | 4737 W | 104.6 | 8438 W | 0.227 | 0.47° |
+| 3 m/s | 1.0 | 6500 N, release 2e-7 | 4042 N | 4754 W | 105.0 | 8758 W | 0.227 | 0.52° |
+| 4 m/s | 0 | off | 5363 N | 11498 W | 100.0 | 15705 W | 0.226 | 0.54° |
+| 4 m/s | 0.272 | off | 5632 N | 11440 W | 99.5 | 16556 W | 0.226 | 0.53° |
+| 4 m/s | 0.5 | 7000 N, release 2e-7 | 6026 N | 11386 W | 99.0 | 18072 W | 0.226 | 0.53° |
+| 4 m/s | 0.75 | 7000 N, release 2e-7 | 6434 N | 11303 W | 98.3 | 19848 W | 0.226 | 0.53° |
+| 4 m/s | 1.0 | 6500 N, release 2e-7 | 6821 N | 11124 W | 96.7 | 21262 W | 0.226 | 0.53° |
+| 5 m/s | 0 | off | 7640 N | 22622 W | 100.0 | 26736 W | 0.226 | 0.68° |
+| 5 m/s | 0.272 | off | 8196 N | 22840 W | 101.0 | 28684 W | 0.226 | 0.69° |
+| 5 m/s | 0.5 | 7000 N, release 2e-7 | 7647 N | 17723 W | 78.3 | 26364 W | 0.248 | 0.73° |
+| 5 m/s | 0.75 | 7000 N, release 2e-7 | 8284 N | 14000 W | 61.9 | 28648 W | 0.265 | 0.80° |
+| 5 m/s | 1.0 | 6500 N, release 2e-7 | 8273 N | 11686 W | 51.7 | 28302 W | 0.278 | 0.77° |
+| 6 m/s | 0 | off | 7576 N | 23838 W | 100.0 | 26512 W | 0.267 | 0.92° |
+| 6 m/s | 0.272 | off | 8203 N | 23805 W | 99.9 | 28668 W | 0.267 | 0.92° |
+| 6 m/s | 0.5 | 7000 N, release 2e-7 | 7862 N | 17051 W | 71.5 | 27500 W | 0.290 | 0.92° |
+| 6 m/s | 0.75 | 7000 N, release 2e-7 | 8205 N | 14910 W | 62.5 | 28740 W | 0.298 | 0.92° |
+| 6 m/s | 1.0 | 6500 N, release 2e-7 | 7718 N | 12232 W | 51.3 | 26166 W | 0.311 | 0.90° |
+| 7 m/s | 0 | off | 7086 N | 21931 W | 100.0 | 24717 W | 0.302 | 1.02° |
+| 7 m/s | 0.272 | off | 8025 N | 21573 W | 98.4 | 28054 W | 0.302 | 1.04° |
+| 7 m/s | 0.5 | 7000 N, release 2e-7 | 7699 N | 17112 W | 78.0 | 26420 W | 0.317 | 1.01° |
+| 7 m/s | 0.75 | 7000 N, release 2e-7 | 8021 N | 15373 W | 70.1 | 26027 W | 0.322 | 1.01° |
+| 7 m/s | 1.0 | 6500 N, release 2e-7 | 7511 N | 11667 W | 53.2 | 23946 W | 0.339 | 1.01° |
+| 8 m/s | 0 | off | 6739 N | 20747 W | 100.0 | 23144 W | 0.331 | 1.11° |
+| 8 m/s | 0.272 | off | 7651 N | 20583 W | 99.2 | 25409 W | 0.331 | 1.11° |
+| 8 m/s | 0.5 | 7000 N, release 2e-7 | 7606 N | 16294 W | 78.5 | 25460 W | 0.346 | 1.06° |
+| 8 m/s | 0.75 | 7000 N, release 2e-7 | 8002 N | 14513 W | 70.0 | 26067 W | 0.354 | 1.08° |
+| 8 m/s | 1.0 | 6500 N, release 2e-7 | 7985 N | 11011 W | 53.1 | 23731 W | 0.374 | 1.54° |
 
 - **Power.** Without the limiter the 7 m/s runs at 0.272, 0.5 and 1.0 harvested
   21.2-21.6 kW, the two higher ones while failing the force criterion. An extra
@@ -106,7 +107,8 @@ all 10 criteria.
   the force falls with it.
 - **Steering.** At turbulence 1.0 the steering reaches the 0.32 command limit and
   the steering tape is rate-limited up to 15 % of the time. RMS cross-track error is
-  0.46-1.08° in every run except 8 m/s at 1.0 (1.54°), lowest at 3 m/s.
+  0.46-1.11° in every run except 8 m/s at 1.0 (1.54°). It grows with the wind
+  speed, not with the turbulence.
 - **Margins.** The closest to the 8400 N limit are 5 m/s at 0.75 (116 N) and at 1.0
   (127 N), then 6 m/s at 0.272 (197 N, limiter off). At 5 and 8 m/s and 1.0 the extra
   depower reaches its 0.06 maximum, so there is no reserve left. Peak power stays
