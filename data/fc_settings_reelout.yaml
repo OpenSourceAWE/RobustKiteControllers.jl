@@ -110,12 +110,14 @@ fc_settings:
     depower_f4_gain_up:   1.0e-4 # Wind-up gain above the target                        [1/(N s)]
     depower_f4_gain_down: 2.0e-7 # Release rate below it; slow, holds a margin over a gusty spell [1/(N s)]
     depower_f4_max:       0.06   # Most extra depower; 0 = off                          [-]
-    # Schedule on the run's turbulence level (2026-12-18, Cabauw 7 m/s): 0.272 passes without the
-    # limiter; 0.5 passes at release 1e-5 (8349 N, 19.5 kW); 0.75 and 1.0 need 2e-7 (8021 N, 15.4 kW;
-    # 8029 N, 13.3 kW). 0.75 at the interpolated 1.4e-6 failed (8638 N), hence its own row.
+    # Schedule on the run's turbulence level (2026-12-18, Cabauw 7 and 8 m/s): 0.272 passes without
+    # the limiter; 0.5 at 8 m/s fails at release 1e-5 (8590 N) and passes at 2e-7 (7632 N); 0.75 at the
+    # interpolated 1.4e-6 failed at 7 m/s (8638 N), hence its own row; 1.0 at 8 m/s fails at target
+    # 7000 N (8663 N) and passes at 6500 N (8193 N).
     depower_f4_turbulence:           [0.272, 0.5, 0.75, 1.0] # Turbulence levels, ascending; [] = fixed values above [-]
     depower_f4_max_turbulence:       [0.0, 0.06, 0.06, 0.06] # depower_f4_max per level, linear between [-]
-    depower_f4_gain_down_turbulence: [1.0e-5, 1.0e-5, 2.0e-7, 2.0e-7] # depower_f4_gain_down per level, log-linear [1/(N s)]
+    depower_f4_gain_down_turbulence: [1.0e-5, 2.0e-7, 2.0e-7, 2.0e-7] # depower_f4_gain_down per level, log-linear [1/(N s)]
+    depower_f4_target_turbulence:    [7000.0, 7000.0, 7000.0, 6500.0] # depower_f4_target per level, linear; [] = fixed [N]
     park_final:         true    # Phase 5 steers straight up (course 0), out of the power zone [-]
     park_lead:          6.0      # Parking climb starts this long before reel-out ends [s]
     park_lead_wind_min: 4.0      # Below this mean wind park_lead is off; the early climb stalls at 3.5 m/s (2026-11-29) [m/s]

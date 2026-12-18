@@ -241,6 +241,8 @@ $(TYPEDFIELDS)
     depower_f4_max_turbulence::Vector{Float64} = Float64[]
     "`depower_f4_gain_down` [1/(N s)] per turbulence level"
     depower_f4_gain_down_turbulence::Vector{Float64} = Float64[]
+    "`depower_f4_target` [N] per turbulence level; empty = the fixed target"
+    depower_f4_target_turbulence::Vector{Float64} = Float64[]
 
     """
     Phase 5 parks the kite instead of flying the path: the course controller
