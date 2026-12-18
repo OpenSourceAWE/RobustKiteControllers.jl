@@ -6698,3 +6698,39 @@ scenarios of 2026-12-01 replayed twice (`fly_replay` with `replay_paths`, live s
 The gravity feed-forward lowers RMS d in all 22, by 9-41 % (Maasvlakte 6 m/s −9 %, Maasvlakte
 3.5 m/s −41 %), at −2.0 to +0.1 % power. At Cabauw from 7 m/s up and Maasvlakte from 8.5 m/s up it
 lowers RMS d by 30-36 %; power stays within ±0.2 % at Cabauw and falls 0.5-2.0 % at Maasvlakte.
+
+## 2026-12-18 — Phase-4 force limiter on depower: Cabauw 7 m/s passes at turbulence 1.0, at −37 % power
+
+Cabauw 7 m/s, 150 m reel-out, passed at `rel_turbulence` 0.272 (peak 8025 N) but failed the
+8400 N force criterion at 0.5 (9083 N) and 1.0 (12021 N). Every peak is in phase 4. The
+winch runs in speed control the whole time and is pinned at `v_sat` = 3.5 m/s, which
+`kv·√F` reaches at ~7360 N, so above that a gust goes straight into the tether force. At
+turbulence 1.0 the force rises 7.9 → 11.8 kN in ~0.3 s, while the depower tape moves only
+0.075/s (0.02 in that time).
+
+New: `reelout.depower_f4_*`, `pattern_force_extra`. It integrates the force against
+`depower_f4_target`, at `depower_f4_gain_up` above and `depower_f4_gain_down` below, and adds
+the result to the optimizer's depower in phase 4, capped at `depower_f4_max` (0.06). Runs are
+in `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/v07*`:
+
+| target [N] | wind-down [1/(N s)] | turbulence | peak force | power | depower av | criteria |
+|--|--|--|--|--|--|--|
+| off | – | 0.272 | 8025 N | 21573 W | 0.302 | pass |
+| off | – | 0.5 | 9083 N | 21445 W | 0.302 | fail |
+| off | – | 1.0 | 12021 N | 21166 W | 0.302 | fail |
+| 7000 | 1e-5 | 0.5 | 8337 N | 19507 W | 0.308 | pass |
+| 7000 | 1e-5 | 1.0 | 9336 N | 17147 W | 0.313 | fail |
+| 7200 | 1e-6 | 1.0 | 8992 N | 15307 W | 0.323 | fail |
+| **7000** | **2e-7** | 0.272 | 7377 N | 19336 W | 0.309 | pass |
+| **7000** | **2e-7** | 0.5 | 7699 N | 17078 W | 0.317 | pass |
+| **7000** | **2e-7** | 1.0 | 8029 N | 13327 W | 0.331 | pass |
+
+- **Wind-down is the lever.** At 1e-5 the extra drained within 1-2 s of each gust (depower
+  0.299-0.325 inside every 2 s window), so the next gust met no margin. At 2e-7 the margin
+  holds through the run, which makes the limiter a fixed offset that only switches on once
+  the force first passes the target.
+- **Power.** The bold row costs 10/20/37 % at 0.272/0.5/1.0. At 1.0 the winch leaves `v_sat`
+  (mean 2.81 m/s), measured/predicted power drops to 0.58, and the steering tape is
+  rate-limited 15 % of the time. RMS d is unchanged (1.00-1.01°).
+- **Open.** Depower alone is an expensive way to clip gusts. The winch side (the `v_sat`
+  saturation) was not tried. The settings were flown at Cabauw 7 m/s only.
