@@ -95,6 +95,33 @@ import RobustKiteControllers: loop_gain_scale, feedforward_step, blended_depower
         @test pattern_force_extra(FC_Settings(f4; depower_f4_max = 0.0), 0.0, 1e6, 1.0) == 0.0
     end
 
+    @testset "turbulence_schedule" begin
+        f4 = FC_Settings(; depower_f4_max = 0.06, depower_f4_gain_down = 2e-7)
+        # Empty: off, the fixed values stay.
+        @test isnothing(turbulence_schedule(f4, 0.5))
+        @test isnothing(apply_turbulence_schedule!(f4, 0.5)) && f4.reelout.depower_f4_max == 0.06
+        sched = FC_Settings(f4; depower_f4_turbulence = [0.272, 0.5, 1.0],
+                            depower_f4_max_turbulence = [0.0, 0.06, 0.06],
+                            depower_f4_gain_down_turbulence = [1e-5, 1e-5, 2e-7])
+        # Held outside the rows, linear in the maximum and log-linear in the release rate between them.
+        @test turbulence_schedule(sched, 0.0) == (depower_f4_max = 0.0, depower_f4_gain_down = 1e-5)
+        @test turbulence_schedule(sched, 1.2) == (depower_f4_max = 0.06, depower_f4_gain_down = 2e-7)
+        mid = turbulence_schedule(sched, 0.386)
+        @test mid.depower_f4_max ≈ 0.03 && mid.depower_f4_gain_down ≈ 1e-5
+        @test turbulence_schedule(sched, 0.75).depower_f4_gain_down ≈ sqrt(1e-5 * 2e-7)
+        # Applied to the settings, an override kept.
+        @test (@test_logs (:info, r"Turbulence schedule") apply_turbulence_schedule!(sched, 1.0)) ==
+              (depower_f4_max = 0.06, depower_f4_gain_down = 2e-7)
+        @test sched.reelout.depower_f4_gain_down == 2e-7
+        sched.reelout.depower_f4_max = 0.02
+        @test_logs (:info, r"overrides kept") apply_turbulence_schedule!(sched, 0.5; keep = (:depower_f4_max,))
+        @test sched.reelout.depower_f4_max == 0.02 && sched.reelout.depower_f4_gain_down ≈ 1e-5
+        # Malformed schedules error.
+        @test_throws ErrorException turbulence_schedule(FC_Settings(sched; depower_f4_max_turbulence = [0.0]), 0.5)
+        @test_throws ErrorException turbulence_schedule(FC_Settings(sched; depower_f4_turbulence = [0.5, 0.3, 1.0]), 0.5)
+        @test_throws ErrorException turbulence_schedule(FC_Settings(sched; depower_f4_gain_down_turbulence = [0.0, 1e-5, 2e-7]), 0.5)
+    end
+
     @testset "lift_and_laps" begin
         @test lift_should_start(fcs, 3.0, 4, 0.0, 100.0)             # the stop latched
         @test lift_should_start(fcs, NaN, 5, 0.0, 100.0)             # phase 5

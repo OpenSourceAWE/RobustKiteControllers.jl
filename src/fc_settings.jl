@@ -235,6 +235,12 @@ $(TYPEDFIELDS)
     depower_f4_gain_down = 1e-5
     "Most extra depower [-] the phase-4 limiter adds; 0 = off"
     depower_f4_max = 0.0
+    "Turbulence levels [-] of the limiter's schedule, ascending; empty = off"
+    depower_f4_turbulence::Vector{Float64} = Float64[]
+    "`depower_f4_max` [-] per turbulence level"
+    depower_f4_max_turbulence::Vector{Float64} = Float64[]
+    "`depower_f4_gain_down` [1/(N s)] per turbulence level"
+    depower_f4_gain_down_turbulence::Vector{Float64} = Float64[]
 
     """
     Phase 5 parks the kite instead of flying the path: the course controller

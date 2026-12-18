@@ -24,6 +24,8 @@ low_wind_schedule
 high_wind_l_tether
 low_wind_reference
 apply_low_wind_schedule!
+turbulence_schedule
+apply_turbulence_schedule!
 ```
 
 ## Course controller
