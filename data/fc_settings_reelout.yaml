@@ -108,7 +108,7 @@ fc_settings:
     # Phase-4 force limiter: the winch is at v_sat above ~7360 N, so a gust goes straight into the force.
     depower_f4_target:    7000.0 # Force above which extra depower winds up            [N]
     depower_f4_gain_up:   1.0e-4 # Wind-up gain above the target                        [1/(N s)]
-    depower_f4_gain_down: 2.0e-7 # Wind-down gain below it; slow, holds a margin over a gusty spell [1/(N s)]
+    depower_f4_gain_down: 2.0e-7 # Release rate below it; slow, holds a margin over a gusty spell [1/(N s)]
     depower_f4_max:       0.06   # Most extra depower; 0 = off                          [-]
     park_final:         true    # Phase 5 steers straight up (course 0), out of the power zone [-]
     park_lead:          6.0      # Parking climb starts this long before reel-out ends [s]

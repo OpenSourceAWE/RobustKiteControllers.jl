@@ -35,7 +35,7 @@ keep a margin from the gusts before.
 
 `pattern_force_extra` (`src/loop_decisions.jl`) integrates the tether force
 against `depower_f4_target`. It winds up with `depower_f4_gain_up` above the target
-and down with `depower_f4_gain_down` below it. The result stays between 0 and
+and releases it with `depower_f4_gain_down` below it. The result stays between 0 and
 `depower_f4_max`. `depower_command!` adds it to the optimizer's depower in phase 4
 only. The settings are in the `reelout:` section of `data/fc_settings_reelout.yaml`;
 `depower_f4_max: 0` turns the limiter off.
@@ -47,7 +47,7 @@ only. The settings are in the `reelout:` section of `data/fc_settings_reelout.ya
 | `depower_f4_gain_down` | 2e-7 1/(N s) |
 | `depower_f4_max` | 0.06 |
 
-**The wind-down gain is what makes it work.** At 1e-5 the extra depower drained
+**The release rate is what makes it work.** At 1e-5 the extra depower drained
 within 1-2 s after each gust: inside every 2 s window the depower swung between
 0.299 and 0.325, and the next gust met no margin. At 2e-7 the margin holds through
 the run. In effect the limiter becomes a fixed depower offset that switches on the
@@ -63,12 +63,12 @@ maximum reel-out power in phase 4 and "depower" the mean depower in phase 4.
 | off | 0.272 | 8025 N | 21573 W | 28054 W | 0.302 | pass |
 | off | 0.5 | 9083 N | 21445 W | 31823 W | 0.302 | fail |
 | off | 1.0 | 12021 N | 21166 W | 42211 W | 0.302 | fail |
-| 7000 N, wind-down 1e-5 | 0.5 | 8337 N | 19507 W | 28341 W | 0.308 | pass |
-| 7000 N, wind-down 1e-5 | 1.0 | 9336 N | 17147 W | 30887 W | 0.313 | fail |
-| 7200 N, wind-down 1e-6 | 1.0 | 8992 N | 15307 W | 29643 W | 0.323 | fail |
-| **7000 N, wind-down 2e-7** | 0.272 | 7377 N | 19336 W | 25273 W | 0.309 | pass |
-| **7000 N, wind-down 2e-7** | 0.5 | 7699 N | 17078 W | 26420 W | 0.317 | pass |
-| **7000 N, wind-down 2e-7** | 1.0 | 8029 N | 13327 W | 26345 W | 0.331 | pass |
+| 7000 N, release 1e-5 | 0.5 | 8337 N | 19507 W | 28341 W | 0.308 | pass |
+| 7000 N, release 1e-5 | 1.0 | 9336 N | 17147 W | 30887 W | 0.313 | fail |
+| 7200 N, release 1e-6 | 1.0 | 8992 N | 15307 W | 29643 W | 0.323 | fail |
+| **7000 N, release 2e-7** | 0.272 | 7377 N | 19336 W | 25273 W | 0.309 | pass |
+| **7000 N, release 2e-7** | 0.5 | 7699 N | 17078 W | 26420 W | 0.317 | pass |
+| **7000 N, release 2e-7** | 1.0 | 8029 N | 13327 W | 26345 W | 0.331 | pass |
 
 The bold rows are the settings now in `data/fc_settings_reelout.yaml`.
 
@@ -89,7 +89,7 @@ The bold rows are the settings now in `data/fc_settings_reelout.yaml`.
 - **The winch side was not tried.** The peaks exist because the reel-out speed is
   saturated. A higher `v_sat`, or a force limit that can reel out faster during a
   gust, would attack the cause rather than give up lift all the time.
-- **A turbulence-dependent setting** (limiter off or with a faster wind-down at low
+- **A turbulence-dependent setting** (limiter off or with a faster release at low
   turbulence) would remove the 10 % cost at 0.272. The controller does not know the
   turbulence level today.
 

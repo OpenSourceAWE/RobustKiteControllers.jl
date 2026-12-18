@@ -114,7 +114,7 @@ end
 
 Extra depower [-] of the phase-4 force limiter: `extra` integrated on `f_now` against
 `fcs.reelout.depower_f4_target`, at `depower_f4_gain_up` above it and `depower_f4_gain_down`
-below, and kept within `0..fcs.reelout.depower_f4_max`. Winding up fast and down slowly
+below, and kept within `0..fcs.reelout.depower_f4_max`. Winding up fast and releasing slowly
 holds a standing margin through a gusty spell, because the depower tape's rate limit is too
 slow to catch a single gust.
 """

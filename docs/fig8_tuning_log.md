@@ -6713,7 +6713,7 @@ New: `reelout.depower_f4_*`, `pattern_force_extra`. It integrates the force agai
 the result to the optimizer's depower in phase 4, capped at `depower_f4_max` (0.06). Runs are
 in `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/v07*`:
 
-| target [N] | wind-down [1/(N s)] | turbulence | peak force | power | depower av | criteria |
+| target [N] | release [1/(N s)] | turbulence | peak force | power | depower av | criteria |
 |--|--|--|--|--|--|--|
 | off | – | 0.272 | 8025 N | 21573 W | 0.302 | pass |
 | off | – | 0.5 | 9083 N | 21445 W | 0.302 | fail |
@@ -6725,7 +6725,7 @@ in `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/v07*`:
 | **7000** | **2e-7** | 0.5 | 7699 N | 17078 W | 0.317 | pass |
 | **7000** | **2e-7** | 1.0 | 8029 N | 13327 W | 0.331 | pass |
 
-- **Wind-down is the lever.** At 1e-5 the extra drained within 1-2 s of each gust (depower
+- **The release rate is the lever.** At 1e-5 the extra drained within 1-2 s of each gust (depower
   0.299-0.325 inside every 2 s window), so the next gust met no margin. At 2e-7 the margin
   holds through the run, which makes the limiter a fixed offset that only switches on once
   the force first passes the target.

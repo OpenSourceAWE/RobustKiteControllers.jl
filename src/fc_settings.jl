@@ -231,7 +231,7 @@ $(TYPEDFIELDS)
     depower_f4_target = 7000.0
     "Wind-up gain [1/(N s)] above `depower_f4_target`"
     depower_f4_gain_up = 1e-4
-    "Wind-down gain [1/(N s)] below `depower_f4_target`"
+    "Release rate [1/(N s)] below `depower_f4_target`"
     depower_f4_gain_down = 1e-5
     "Most extra depower [-] the phase-4 limiter adds; 0 = off"
     depower_f4_max = 0.0
