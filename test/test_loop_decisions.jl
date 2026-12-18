@@ -8,7 +8,7 @@ Unit tests for the step-wise decisions of the reel-out loop (`src/loop_decisions
 using Test
 using RobustKiteControllers
 import RobustKiteControllers: loop_gain_scale, feedforward_step, blended_depower, stop_depower,
-    final_force_extra, lift_should_start, lap_index_step, reelout_release, reelout_command,
+    final_force_extra, pattern_force_extra, lift_should_start, lap_index_step, reelout_release, reelout_command,
     soft_stop_speed, park_should_start, soft_stop_time
 
 @testset verbose = true "loop_decisions" begin
@@ -82,6 +82,70 @@ import RobustKiteControllers: loop_gain_scale, feedforward_step, blended_depower
         @test final_force_extra(fcs, 0.0, 8000.0, 20.0, 0.0, true, 0.011) > up
         @test final_force_extra(fcs, 0.07, 1e6, 20.0, 0.0, true, 1.0) ≈ 0.07
         @test final_force_extra(fcs, 0.0, 8000.0, 0.0, 0.0, false, 0.011) ≈ up   # no wind: no scaling
+    end
+
+    @testset "pattern_force_limiter" begin
+        f4 = FC_Settings(; depower_f4_target = 7000.0, depower_f4_gain_up = 1e-4,
+                         depower_f4_gain_down = 1e-5, depower_f4_max = 0.06)
+        # Winds up fast above the target and down slowly below it, within 0..depower_f4_max.
+        @test pattern_force_extra(f4, 0.0, 8000.0, 0.01) ≈ 1e-4 * 1000.0 * 0.01
+        @test pattern_force_extra(f4, 0.03, 6000.0, 0.01) ≈ 0.03 - 1e-5 * 1000.0 * 0.01
+        @test pattern_force_extra(f4, 0.0, 6000.0, 0.01) == 0.0
+        @test pattern_force_extra(f4, 0.059, 1e6, 1.0) == 0.06
+        @test pattern_force_extra(FC_Settings(f4; depower_f4_max = 0.0), 0.0, 1e6, 1.0) == 0.0
+    end
+
+    @testset "turbulence_schedule" begin
+        f4 = FC_Settings(; depower_f4_max = 0.06, depower_f4_gain_down = 2e-7)
+        # Empty: off, the fixed values stay.
+        @test isnothing(turbulence_schedule(f4, 0.5))
+        @test isnothing(apply_turbulence_schedule!(f4, 0.5)) && f4.reelout.depower_f4_max == 0.06
+        sched = FC_Settings(f4; depower_f4_turbulence = [0.272, 0.5, 1.0],
+                            depower_f4_max_turbulence = [0.0, 0.06, 0.06],
+                            depower_f4_gain_down_turbulence = [1e-5, 1e-5, 2e-7])
+        # Held outside the rows, linear in the maximum and log-linear in the release rate between them.
+        @test turbulence_schedule(sched, 0.0) == (depower_f4_max = 0.0, depower_f4_gain_down = 1e-5,
+                                                  depower_f4_target = 7000.0, depower_f4_preload = 0.0)
+        @test turbulence_schedule(sched, 1.2) == (depower_f4_max = 0.06, depower_f4_gain_down = 2e-7,
+                                                  depower_f4_target = 7000.0, depower_f4_preload = 0.0)
+        mid = turbulence_schedule(sched, 0.386)
+        @test mid.depower_f4_max ≈ 0.03 && mid.depower_f4_gain_down ≈ 1e-5
+        @test turbulence_schedule(sched, 0.75).depower_f4_gain_down ≈ sqrt(1e-5 * 2e-7)
+        # Applied to the settings, an override kept.
+        @test (@test_logs (:info, r"Turbulence schedule") apply_turbulence_schedule!(sched, 1.0)) ==
+              (depower_f4_max = 0.06, depower_f4_gain_down = 2e-7, depower_f4_target = 7000.0,
+               depower_f4_preload = 0.0)
+        @test sched.reelout.depower_f4_gain_down == 2e-7
+        sched.reelout.depower_f4_max = 0.02
+        @test_logs (:info, r"overrides kept") apply_turbulence_schedule!(sched, 0.5; keep = (:depower_f4_max,))
+        @test sched.reelout.depower_f4_max == 0.02 && sched.reelout.depower_f4_gain_down ≈ 1e-5
+        # A target column, linear between rows.
+        tgt = FC_Settings(sched; depower_f4_target_turbulence = [7000.0, 7000.0, 6500.0])
+        @test turbulence_schedule(tgt, 0.75).depower_f4_target ≈ 6750.0
+        apply_turbulence_schedule!(tgt, 1.0)
+        @test tgt.reelout.depower_f4_target == 6500.0
+        pre = FC_Settings(sched; depower_f4_preload_turbulence = [0.0, 0.0, 0.03])
+        @test turbulence_schedule(pre, 0.75).depower_f4_preload ≈ 0.015
+        apply_turbulence_schedule!(pre, 1.0)
+        @test pre.reelout.depower_f4_preload == 0.03
+        @test_throws ErrorException turbulence_schedule(FC_Settings(sched; depower_f4_preload_turbulence = [0.0]), 0.5)
+        pw = FC_Settings(pre; depower_f4_preload_wind = [4.0, 5.0], depower_f4_preload_wind_scale = [0.0, 1.0])
+        @test preload_wind_scale(pre, 3.0) == 1.0
+        @test preload_wind_scale(pw, 3.0) == 0.0 && preload_wind_scale(pw, 9.0) == 1.0
+        @test preload_wind_scale(pw, 4.5) ≈ 0.5
+        @test turbulence_schedule(pw, 1.0).depower_f4_preload == 0.03
+        @test turbulence_schedule(pw, 1.0; v_wind = 4.5).depower_f4_preload ≈ 0.015
+        @test turbulence_schedule(pw, 0.75; v_wind = 4.0).depower_f4_preload == 0.0
+        apply_turbulence_schedule!(pw, 1.0; v_wind = 3.0)
+        @test pw.reelout.depower_f4_preload == 0.0
+        @test_throws ErrorException preload_wind_scale(FC_Settings(pw; depower_f4_preload_wind_scale = [0.0]), 5.0)
+        @test_throws ErrorException preload_wind_scale(FC_Settings(pw; depower_f4_preload_wind = [5.0, 4.0]), 5.0)
+        @test_throws ErrorException preload_wind_scale(FC_Settings(pw; depower_f4_preload_wind_scale = [-1.0, 1.0]), 5.0)
+        # Malformed schedules error.
+        @test_throws ErrorException turbulence_schedule(FC_Settings(sched; depower_f4_target_turbulence = [7000.0]), 0.5)
+        @test_throws ErrorException turbulence_schedule(FC_Settings(sched; depower_f4_max_turbulence = [0.0]), 0.5)
+        @test_throws ErrorException turbulence_schedule(FC_Settings(sched; depower_f4_turbulence = [0.5, 0.3, 1.0]), 0.5)
+        @test_throws ErrorException turbulence_schedule(FC_Settings(sched; depower_f4_gain_down_turbulence = [0.0, 1e-5, 2e-7]), 0.5)
     end
 
     @testset "lift_and_laps" begin

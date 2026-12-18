@@ -70,13 +70,18 @@ const PAPER_SCENARIOS = [
      out_file = "cabauw_5.75_fb.pdf", enabled = true, xlims = (-28, 27), ylims = (13, 38)),
     (site = "cabauw", scenario = "v05.75_3", project = "system_reelout_cabauw.yaml",
      out_file = "cabauw_5.75_nofb.pdf", enabled = true, xlims = (-28, 27), ylims = (13, 38)),
+    # Highest turbulence intensity (TI 26.5 % at 200 m), from the archive of that run.
+    (site = "cabauw", scenario = "v07_ti26.5", project = "system_reelout_cabauw.yaml",
+     out_file = "cabauw_7.0_ti26.5_pattern.pdf", enabled = true, xlims = nothing, ylims = nothing,
+     dir = joinpath("archives", "2026-12-18_195024")),
 ]
 
 """
     create_paper_pattern_plots()
 
 For each `enabled` scenario in [`PAPER_SCENARIOS`](@ref), load its archived
-log from `output/scenarios/<site>/<scenario>` and render the pattern plot
+log from `output/scenarios/<site>/<scenario>`, or from `output/<dir>` for an entry
+with a `dir`, and render the pattern plot
 with [`plot_pattern_scenario`](@ref), saving it as a PDF in
 [`PAPER_FIGURES_DIR`](@ref). A disabled entry is skipped. Each plot is shown
 (`disp=true`) so `MakieControlPlots.savefig` captures the right figure, then
@@ -88,7 +93,8 @@ function create_paper_pattern_plots()
     for s in PAPER_SCENARIOS
         s.enabled || continue
 
-        scenario_dir = normpath(joinpath(@__DIR__, "..", "output", "scenarios", s.site, s.scenario))
+        sub = hasproperty(s, :dir) ? s.dir : joinpath("scenarios", s.site, s.scenario)
+        scenario_dir = normpath(joinpath(@__DIR__, "..", "output", sub))
         isdir(scenario_dir) || error("$scenario_dir does not exist.")
 
         pdf_file = joinpath(PAPER_FIGURES_DIR, s.out_file)
