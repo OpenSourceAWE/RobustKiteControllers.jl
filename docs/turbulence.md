@@ -207,22 +207,6 @@ Set `default_turbulence` and `wind_speed` in `data/gui.yaml` (or use
 run_example("simple_opt_reelout.jl"; show_plots = false)
 ```
 
-The runs with the current settings are in `output/archives/`, named `2026-12-18_`
-plus the time below (turbulence 0, 0.272, 0.5, 0.75, 1.0); 7 m/s at 0.272 is in
-`output/scenarios_0.272_turb/cabauw/v07_2`.
-
-| wind | 0 | 0.272 | 0.5 | 0.75 | 1.0 |
-|--|--|--|--|--|--|
-| 3 m/s | 182946 | 183200 | 183346 | 183548 | 184123 |
-| 4 m/s | 172241 | 172442 | 172605 | 172713 | 172844 |
-| 5 m/s | 163811 | 163842 | 170547 | 170328 | 193839 |
-| 6 m/s | 161910 | 162021 | 170625 | 170705 | 194310 |
-| 7 m/s | 114136 | – | 171014 | 171101 | 195024 |
-| 8 m/s | 154330 | 154502 | 171459 | 171544 | 195122 |
-| 9 m/s | 184933 | 185005 | 185205 | 185440 | 195210 |
-| 10 m/s | 190136 | 190325 | 190559 | 190955 | 193051 |
-
-Older runs are in
-`output/scenarios_{0.272,0.5,1.0}_turb/cabauw/`, where `v07` is the newest and `v07_2`,
-`v07_3`, … are older, newest first. `output/` is not tracked by git. Each run folder
-carries copies of the settings files it flew with.
+The archived runs behind the Results are listed in
+[fig8_tuning_log.md](fig8_tuning_log.md), under "2026-12-18 — Turbulence runs: where
+the logs are".

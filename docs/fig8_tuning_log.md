@@ -6781,3 +6781,25 @@ Failures are on the 8400 N force criterion unless noted.
   power by −3.8 to +1.7 % and lowered the peak force at 5 and 9 m/s by 250-430 N.
 - **0.75 needs its own row**: log-linear interpolation between 0.5 and 1.0 was too
   optimistic before 0.5 moved to 2e-7.
+
+## 2026-12-18 — Turbulence runs: where the logs are
+
+The runs behind the Results of [turbulence.md](turbulence.md), with the current
+settings, are in `output/archives/`, named `2026-12-18_` plus the time below (turbulence 0, 0.272, 0.5, 0.75, 1.0); 7 m/s at 0.272 is in
+`output/scenarios_0.272_turb/cabauw/v07_2`.
+
+| wind | 0 | 0.272 | 0.5 | 0.75 | 1.0 |
+|--|--|--|--|--|--|
+| 3 m/s | 182946 | 183200 | 183346 | 183548 | 184123 |
+| 4 m/s | 172241 | 172442 | 172605 | 172713 | 172844 |
+| 5 m/s | 163811 | 163842 | 170547 | 170328 | 193839 |
+| 6 m/s | 161910 | 162021 | 170625 | 170705 | 194310 |
+| 7 m/s | 114136 | – | 171014 | 171101 | 195024 |
+| 8 m/s | 154330 | 154502 | 171459 | 171544 | 195122 |
+| 9 m/s | 184933 | 185005 | 185205 | 185440 | 195210 |
+| 10 m/s | 190136 | 190325 | 190559 | 190955 | 193051 |
+
+Older runs are in
+`output/scenarios_{0.272,0.5,1.0}_turb/cabauw/`, where `v07` is the newest and `v07_2`,
+`v07_3`, … are older, newest first. `output/` is not tracked by git. Each run folder
+carries copies of the settings files it flew with.
