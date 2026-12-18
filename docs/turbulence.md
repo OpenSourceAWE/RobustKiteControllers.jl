@@ -21,8 +21,8 @@ Findings of 2026-12-18 from Cabauw 4, 5, 6, 7 and 8 m/s with a 150 m reel-out
   −10 %, −20 % and −37 % reel-out power.
 - **A schedule on the turbulence level** picks the limiter's maximum, release rate
   and target per run. With it, and the limiter running from phase 3 on, every level
-  passes at 3-8 m/s. From 5 m/s up the runs keep 98-101 % of the turbulence-free
-  power at 0.272, 72-79 % at 0.5 and 51-53 % at 1.0; at 4 m/s the force stays far
+  passes at 3-9 m/s. From 5 to 8 m/s the runs keep 98-101 % of the turbulence-free
+  power at 0.272, 72-79 % at 0.5 and 51-53 % at 1.0, 9 m/s 87 % and 58 %; at 4 m/s the force stays far
   below the limit and turbulence costs at most 3 %; at 3 m/s it adds up to 5 %.
 
 ## The gusts
@@ -100,6 +100,11 @@ all 10 criteria.
 | 8 m/s | 0.5 | 7000 N, release 2e-7 | 7606 N | 16294 W | 78.5 | 25460 W | 0.346 | 1.06° |
 | 8 m/s | 0.75 | 7000 N, release 2e-7 | 8002 N | 14513 W | 70.0 | 26067 W | 0.354 | 1.08° |
 | 8 m/s | 1.0 | 6500 N, release 2e-7 | 7985 N | 11011 W | 53.1 | 23731 W | 0.374 | 1.54° |
+| 9 m/s | 0 | off | 6522 N | 19811 W | 100.0 | 21566 W | 0.359 | 1.01° |
+| 9 m/s | 0.272 | off | 6975 N | 19590 W | 98.9 | 23687 W | 0.359 | 1.01° |
+| 9 m/s | 0.5 | 7000 N, release 2e-7 | 7711 N | 17263 W | 87.1 | 26583 W | 0.367 | 0.99° |
+| 9 m/s | 0.75 | 7000 N, release 2e-7 | 8059 N | 15309 W | 77.3 | 27395 W | 0.375 | 0.99° |
+| 9 m/s | 1.0 | 6500 N, release 2e-7 | 8237 N | 11557 W | 58.3 | 25803 W | 0.394 | 1.33° |
 
 - **Power.** Without the limiter the 7 m/s runs at 0.272, 0.5 and 1.0 harvested
   21.2-21.6 kW, the two higher ones while failing the force criterion. An extra
@@ -107,14 +112,17 @@ all 10 criteria.
   the force falls with it.
 - **Steering.** At turbulence 1.0 the steering reaches the 0.32 command limit and
   the steering tape is rate-limited up to 15 % of the time. RMS cross-track error is
-  0.46-1.11° in every run except 8 m/s at 1.0 (1.54°). It grows with the wind
-  speed, not with the turbulence.
+  0.46-1.11° in every run except 8 m/s at 1.0 (1.54°) and 9 m/s at 1.0 (1.33°).
+  It grows with the wind speed up to 8 m/s, not with the turbulence.
 - **Margins.** The closest to the 8400 N limit are 5 m/s at 0.75 (116 N) and at 1.0
-  (127 N), then 6 m/s at 0.272 (197 N, limiter off). At 5 and 8 m/s and 1.0 the extra
+  (127 N), then 9 m/s at 1.0 (163 N) and 6 m/s at 0.272 (197 N, limiter off). At 5 and 8 m/s and 1.0 the extra
   depower reaches its 0.06 maximum, so there is no reserve left. Peak power stays
   below 30 kW everywhere (at most 28.7 kW).
 - **The relative cost is highest at 6 m/s**: 71.5 % at 0.5, against 78-79 % at 5, 7
-  and 8 m/s. At 1.0 the wind speeds from 5 m/s up keep 51-53 %.
+  and 8 m/s. At 1.0 the wind speeds from 5 to 8 m/s keep 51-53 %.
+- **9 m/s loses the least from 5 m/s up**: 87 % at 0.5 and 58 % at 1.0. It flies
+  with 0.359 depower already without turbulence and harvests less than 8 m/s
+  (19811 W against 20747 W). At 1.0 the limiter adds 0.055, close to its maximum.
 - **4 m/s is below the force limit at every level.** Mean power is about half that of
   5-8 m/s, the peak force at 1.0 is 6821 N, and the limiter adds only 0.004 depower
   there, so turbulence costs at most 3.3 %.
@@ -202,7 +210,7 @@ How the rows were found (all failures are on the 8400 N force criterion):
 
 ## Open
 
-- **Only Cabauw 3-8 m/s were flown.** The other wind speeds and Maasvlakte have
+- **Only Cabauw 3-9 m/s were flown.** The other wind speeds and Maasvlakte have
   not been re-flown with the limiter. The schedule is keyed on turbulence only; one
   that also used the wind speed could give 7 m/s back the faster release at 0.5.
 - **A faster winch response.** A higher `v_sat` alone does not help (see above),
@@ -236,6 +244,7 @@ plus the time below (turbulence 0, 0.272, 0.5, 0.75, 1.0); 7 m/s at 0.272 is in
 | 6 m/s | 161910 | 162021 | 170625 | 170705 | 170931 |
 | 7 m/s | 114136 | – | 171014 | 171101 | 171300 |
 | 8 m/s | 154330 | 154502 | 171459 | 171544 | 171801 |
+| 9 m/s | 184933 | 185005 | 185205 | 185440 | 185758 |
 
 The `v_sat` runs at 3.8 and 4.0 m/s are `150543` and `150336`; the 3.65 m/s run was not
 archived. Older runs are in
