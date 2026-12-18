@@ -1,14 +1,14 @@
 # Turbulence: force peaks in the figure-eight and the phase-4 force limiter
 
-Findings of 2026-12-18 from Cabauw 7 m/s with a 150 m reel-out
+Findings of 2026-12-18 from Cabauw 7 and 8 m/s with a 150 m reel-out
 (`examples/simple_opt_reelout.jl`, project `system_reelout_cabauw.yaml`), flown at
-`rel_turbulence` 0.272, 0.5, 0.75 and 1.0. The dated record is in
+`rel_turbulence` 0, 0.272, 0.5, 0.75 and 1.0. The dated record is in
 [fig8_tuning_log.md](fig8_tuning_log.md) under "2026-12-18".
 
 ## Summary
 
-- Without a limiter the run passes at turbulence 0.272 (peak 8025 N). It **fails
-  the 8400 N force criterion** at 0.5 (9083 N) and at 1.0 (12021 N). All other
+- Without a limiter the 7 m/s run passes at turbulence 0.272 (peak 8025 N). It
+  **fails the 8400 N force criterion** at 0.5 (9083 N) and at 1.0 (12021 N). All other
   criteria pass.
 - **Every peak is in phase 4**, the figure-eight. Phases 0-3 stay below 7.7 kN and
   phase 5 below 6.2 kN.
@@ -19,9 +19,9 @@ Findings of 2026-12-18 from Cabauw 7 m/s with a 150 m reel-out
 - **Depower alone can hold the limit, but at a high power cost.** With the phase-4
   force limiter (`pattern_force_extra`) all three levels pass all 10 criteria, at
   −10 %, −20 % and −37 % reel-out power.
-- **A schedule on the turbulence level** picks the limiter's maximum and release
-  rate per run. It keeps the limiter off at 0.272 and the faster release at 0.5,
-  so the cost there drops to 0 % and −9 %.
+- **A schedule on the turbulence level** picks the limiter's maximum, release rate
+  and target per run. With it every level passes at 7 and 8 m/s, at 98-99 % of the
+  turbulence-free power at 0.272, 78 % at 0.5 and 53-55 % at 1.0.
 
 ## The gusts
 
@@ -45,7 +45,7 @@ only. The settings are in the `reelout:` section of `data/fc_settings_reelout.ya
 
 | setting | value |
 |--|--|
-| `depower_f4_target` | 7000 N |
+| `depower_f4_target` | 7000 N (6500 N at turbulence 1.0) |
 | `depower_f4_gain_up` | 1e-4 1/(N s) |
 | `depower_f4_gain_down` | 2e-7 1/(N s) |
 | `depower_f4_max` | 0.06 |
@@ -58,33 +58,34 @@ first time the force passes the target.
 
 ## Results
 
-Cabauw 7 m/s, 150 → 380 m. "Power" is the mean reel-out power, "power [%]" that
-relative to the run without turbulence, "peak power" the
-maximum reel-out power in phase 4 and "depower" the mean depower in phase 4.
+Cabauw, 150 → 380 m, every run with the [turbulence schedule](#turbulence-schedule).
+"Power" is the mean reel-out power, "power [%]" that
+relative to the run without turbulence at the same wind, "peak power" the maximum
+reel-out power in phase 4 and "depower" the mean depower in phase 4. All runs pass
+all 10 criteria.
 
-| limiter | turbulence | peak force | power | power [%] | peak power | depower | criteria |
+| wind | turbulence | limiter | peak force | power | power [%] | peak power | depower |
 |--|--|--|--|--|--|--|--|
-| off | 0 | 7086 N | 21931 W | 100.0 | 24717 W | 0.302 | pass |
-| off | 0.272 | 8025 N | 21573 W | 98.4 | 28054 W | 0.302 | pass |
-| 7000 N, release 1e-5 | 0.5 | 8349 N | 19507 W | 88.9 | 28495 W | 0.308 | pass |
-| 7000 N, release 2e-7 | 0.75 | 8021 N | 15428 W | 70.3 | 26027 W | 0.322 | pass |
-| 7000 N, release 2e-7 | 1.0 | 8029 N | 13327 W | 60.8 | 26345 W | 0.331 | pass |
+| 7 m/s | 0 | off | 7086 N | 21931 W | 100.0 | 24717 W | 0.302 |
+| 7 m/s | 0.272 | off | 8025 N | 21573 W | 98.4 | 28054 W | 0.302 |
+| 7 m/s | 0.5 | 7000 N, release 2e-7 | 7699 N | 17112 W | 78.0 | 26420 W | 0.317 |
+| 7 m/s | 0.75 | 7000 N, release 2e-7 | 8021 N | 15428 W | 70.3 | 26027 W | 0.322 |
+| 7 m/s | 1.0 | 6500 N, release 2e-7 | 7544 N | 11633 W | 53.0 | 24435 W | 0.340 |
+| 8 m/s | 0 | off | 6739 N | 20747 W | 100.0 | 23144 W | 0.331 |
+| 8 m/s | 0.272 | off | 7651 N | 20583 W | 99.2 | 25409 W | 0.331 |
+| 8 m/s | 0.5 | 7000 N, release 2e-7 | 7632 N | 16288 W | 78.5 | 25446 W | 0.346 |
+| 8 m/s | 0.75 | 7000 N, release 2e-7 | 8067 N | 14086 W | 67.9 | 26486 W | 0.357 |
+| 8 m/s | 1.0 | 6500 N, release 2e-7 | 8193 N | 11450 W | 55.2 | 28201 W | 0.371 |
 
-Each row is what the [turbulence schedule](#turbulence-schedule) flies at that level;
-below its first row (0.272) the limiter stays off.
-
-- **Power.** Without turbulence the run harvests 21.9 kW. Without the limiter 0.272,
-  0.5 and 1.0 harvested 21.2-21.6 kW, the two higher ones while failing the force
-  criterion. An extra 0.03 of depower costs a
-  lot here. Measured power at
-  turbulence 1.0 is 0.58 of the optimizer's prediction. The mean tether force falls
-  to 4.7 kN and the winch leaves `v_sat` (mean 2.81 m/s).
+- **Power.** Without the limiter the 7 m/s runs at 0.272, 0.5 and 1.0 harvested
+  21.2-21.6 kW, the two higher ones while failing the force criterion. An extra
+  0.03-0.04 of depower costs a lot here, because the winch then leaves `v_sat` and
+  the force falls with it.
 - **Steering.** At turbulence 1.0 the steering reaches the 0.32 command limit and
-  the steering tape is rate-limited 15 % of the time. The path is still tracked:
-  RMS cross-track error 1.00-1.04° in all five runs.
-- **Low turbulence pays with a fixed release rate.** A fixed 2e-7 at every level cost
-  10 % at 0.272 (19336 W) and 20 % at 0.5 (17078 W). The schedule avoids that: 0 % at
-  0.272 and 9 % at 0.5.
+  the steering tape is rate-limited up to 15 % of the time. RMS cross-track error is
+  1.00-1.05° in every run except 8 m/s at 1.0 (1.60°).
+- **Margins.** The closest to the 8400 N limit are 8 m/s at 1.0 (207 N) and at 0.75
+  (333 N). Peak power stays below 30 kW everywhere.
 
 ## Raising `v_sat` as well
 
@@ -113,37 +114,54 @@ changes the plant and the winch controller only; the optimizer still plans with
 
 ## Turbulence schedule
 
-`turbulence_schedule` (`src/turbulence_schedule.jl`) sets `depower_f4_max` and
-`depower_f4_gain_down` from the run's turbulence level, before the run. The rows are
-in `data/fc_settings_reelout.yaml` (`depower_f4_turbulence`,
-`depower_f4_max_turbulence`, `depower_f4_gain_down_turbulence`); an empty list turns
-the schedule off and the fixed values apply. Between rows the maximum is linear and
-the release rate log-linear; outside them the first or last row holds. With
+`turbulence_schedule` (`src/turbulence_schedule.jl`) sets `depower_f4_max`,
+`depower_f4_gain_down` and `depower_f4_target` from the run's turbulence level,
+before the run. The rows are in `data/fc_settings_reelout.yaml`
+(`depower_f4_turbulence` and the `depower_f4_*_turbulence` columns); an empty list
+turns the schedule off and the fixed values apply, and an empty target column keeps
+the fixed target. Between rows the maximum and the target are linear and the release
+rate log-linear; outside them the first or last row holds. With
 `default_turbulence: "default"` the project's own `use_turbulence` is used, and an
-`fcs_overrides` entry of either setting wins over the schedule.
+`fcs_overrides` entry of any of the three settings wins over the schedule.
 
-| turbulence | `depower_f4_max` | release rate | peak force | power | peak power | criteria |
-|--|--|--|--|--|--|--|
-| 0.272 | 0 (off) | – | 8025 N | 21573 W | 28054 W | pass |
-| 0.5 | 0.06 | 1e-5 | 8349 N | 19507 W | 28495 W | pass |
-| 0.75 | 0.06 | 2e-7 | 8021 N | 15428 W | 26027 W | pass |
-| 1.0 | 0.06 | 2e-7 | 8029 N | 13327 W | 26345 W | pass |
+| turbulence | `depower_f4_max` | release rate | target |
+|--|--|--|--|
+| 0.272 | 0 (off) | – | 7000 N |
+| 0.5 | 0.06 | 2e-7 | 7000 N |
+| 0.75 | 0.06 | 2e-7 | 7000 N |
+| 1.0 | 0.06 | 2e-7 | 6500 N |
 
-- **0.75 needs its own row.** At the release rate interpolated between 0.5 and 1.0
-  (1.4e-6) the run failed at 8638 N (16273 W). Log-linear interpolation is too
-  optimistic there.
-- **The 0.5 row has little margin**: 51 N below the limit.
-- **Flown with the schedule:** 0.5 and 0.75. The 0.272 and 1.0 rows are the earlier
-  runs with the same settings.
-- **Between 0.5 and 0.75** the release rate is interpolated and has not been flown.
+How the rows were found (all failures are on the 8400 N force criterion):
+
+| wind | turbulence | setting | peak force | power | criteria |
+|--|--|--|--|--|--|
+| 7 m/s | 0.5 | release 1e-5 | 8349 N | 19507 W | pass |
+| 8 m/s | 0.5 | release 1e-5 | 8590 N | 19570 W | fail |
+| 8 m/s | 0.5 | release 2e-7 | 7632 N | 16288 W | pass |
+| 7 m/s | 0.75 | release 1.4e-6 (interpolated) | 8638 N | 16273 W | fail |
+| 7 m/s | 0.75 | release 2e-7 | 8021 N | 15428 W | pass |
+| 7 m/s | 1.0 | target 7000 N | 8029 N | 13327 W | pass |
+| 8 m/s | 1.0 | target 7000 N | 8663 N | 12088 W | fail |
+| 8 m/s | 1.0 | target 6500 N | 8193 N | 11450 W | pass |
+
+- **The fast release at 0.5 holds at 7 m/s only.** At 8 m/s it fails, so 0.5 flies
+  2e-7, which costs 7 m/s 2.4 kW (19507 → 17112 W).
+- **At 1.0 the 8 m/s peaks come early** (t = 19.5 and 29 s), while the extra depower
+  is still building. A lower target builds it sooner; at 7 m/s that costs 1.7 kW
+  (13327 → 11633 W).
+- **0.75 needs its own row**: log-linear interpolation between 0.5 and 1.0 was too
+  optimistic before 0.5 moved to 2e-7.
+- **Between 0.272 and 0.5** the release rate and the maximum are interpolated and have
+  not been flown.
 - **The level must be known.** In the simulation it is an input; a real controller
   would have to estimate it. The run summary does not record the values applied,
   only the run log does ("Turbulence schedule at …").
 
 ## Open
 
-- **Only Cabauw 7 m/s was flown.** The other wind speeds and Maasvlakte have not
-  been re-flown with the limiter.
+- **Only Cabauw 7 and 8 m/s were flown.** The other wind speeds and Maasvlakte have
+  not been re-flown with the limiter. The schedule is keyed on turbulence only; one
+  that also used the wind speed could give 7 m/s back the faster release at 0.5.
 - **A faster winch response.** A higher `v_sat` alone does not help (see above),
   because the drum cannot accelerate within a gust. A force feed-forward that reels
   out faster as soon as the force rises was not tried.
@@ -152,8 +170,8 @@ the release rate log-linear; outside them the first or last row holds. With
 
 ## Reproducing
 
-Set `default_turbulence` in `data/gui.yaml` (or use `select_turbulence()`) and the
-wind speed to 7.0, then run
+Set `default_turbulence` and `wind_speed` in `data/gui.yaml` (or use
+`select_turbulence()` and `select_windspeed()`), then run
 
 ```julia
 run_example("simple_opt_reelout.jl"; show_plots = false)
@@ -163,10 +181,12 @@ The `v_sat` runs take `wc_overrides = Dict(:v_sat => 3.8)` (and
 `fcs_overrides = Dict(:depower_f4_target => 7500.0)`) as further keywords. The
 archived copies of the settings files do not show these overrides; the run log does.
 
-The runs above are in `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/`. `v07` is
-the newest run, and `v07_2`, `v07_3`, … are older runs, newest first. The `v_sat` runs at 3.8 and 4.0 m/s are
-in `output/archives/2026-12-18_150543` and `2026-12-18_150336`; the 3.65 m/s run
-was not archived. The turbulence-0 run is `2026-12-18_114136`. The schedule runs are
-`2026-12-18_151513` (0.5), `_151943` (0.75,
-interpolated) and `_152149` (0.75, release 2e-7). `output/` is
-not tracked by git. Each run folder carries copies of the settings files it flew with.
+The runs with the current schedule are in `output/archives/`: 7 m/s at 0 and 0.75 in
+`2026-12-18_114136` and `_152149`, at 0.272 in
+`output/scenarios_0.272_turb/cabauw/v07_2`, at 0.5 and 1.0 in `_160552` and
+`_160758`; 8 m/s at 0, 0.272 and 0.75 in `_154330`, `_154502` and `_154837`, at 0.5
+and 1.0 in `_160838` and `_160929`. The `v_sat` runs at 3.8 and 4.0 m/s are in
+`_150543` and `_150336`; the 3.65 m/s run was not archived. Older runs are in
+`output/scenarios_{0.272,0.5,1.0}_turb/cabauw/`, where `v07` is the newest and `v07_2`,
+`v07_3`, … are older, newest first. `output/` is not tracked by git. Each run folder
+carries copies of the settings files it flew with.
