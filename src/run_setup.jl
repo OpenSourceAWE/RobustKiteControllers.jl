@@ -253,8 +253,10 @@ function setup_run(inputs; init_model)
                              keep = (keys(inputs.fcs_overrides)..., keys(inputs.tos_overrides)...,
                                      keys(inputs.set_overrides)...))
     # The phase-4 force limiter at the turbulence flown; "default" is the project's own level.
+    v_sched = something(wind_speed, project_set.use_wind_vec ? sqrt(sum(abs2, project_set.wind_vec)) :
+                                    project_set.v_wind)
     apply_turbulence_schedule!(fcs, turbulence isa Real ? Float64(turbulence) : Float64(project_set.use_turbulence);
-                               keep = keys(inputs.fcs_overrides))
+                               v_wind = Float64(v_sched), keep = keys(inputs.fcs_overrides))
     l_tether = project_set.l_tether
 
     # Whether `min_power_frac`/`min_power_frac_prev` are bypassed for a candidate predicting `pred`

@@ -244,6 +244,17 @@ end
         dp, _ = depower_command!(st, setup, plant(9000.0), 20.0, 4, 4, 0.30)
         @test st.dp_f4_extra ≈ 2 * 1e-4 * 2000.0 * 0.01 && dp ≈ 0.30 + st.dp_f4_extra
         @test st.dp_f4_extra_peak == st.dp_f4_extra
+        # The preload is set once on entering phase 3, capped at depower_f4_max, then integrated.
+        setup = (; tos = TrajOptSettings(; path_blend_time = 6.0), fcs = FC_Settings(f4; depower_f4_preload = 0.03))
+        st = RunState(; cc = cc(), depower_flown_opt = 0.30)
+        depower_command!(st, setup, plant(7000.0), 10.0, 2, 3, 0.30)
+        @test st.dp_f4_extra == 0.03
+        depower_command!(st, setup, plant(7000.0), 10.01, 3, 3, 0.30)
+        @test st.dp_f4_extra == 0.03
+        setup = (; tos = TrajOptSettings(; path_blend_time = 6.0), fcs = FC_Settings(f4; depower_f4_preload = 0.1))
+        st = RunState(; cc = cc(), depower_flown_opt = 0.30)
+        depower_command!(st, setup, plant(7000.0), 10.0, 2, 3, 0.30)
+        @test st.dp_f4_extra == 0.06
     end
 
     @testset "steering_hooks" begin
