@@ -58,31 +58,33 @@ first time the force passes the target.
 
 ## Results
 
-Cabauw 7 m/s, 150 → 380 m. "Power" is the mean reel-out power, "peak power" the
+Cabauw 7 m/s, 150 → 380 m. "Power" is the mean reel-out power, "power [%]" that
+relative to the run without turbulence, "peak power" the
 maximum reel-out power in phase 4 and "depower" the mean depower in phase 4.
 
-| limiter | turbulence | peak force | power | peak power | depower | criteria |
-|--|--|--|--|--|--|--|
-| off | 0.272 | 8025 N | 21573 W | 28054 W | 0.302 | pass |
-| 7000 N, release 1e-5 | 0.5 | 8337 N | 19507 W | 28341 W | 0.308 | pass |
-| **7000 N, release 2e-7** | 0.272 | 7377 N | 19336 W | 25273 W | 0.309 | pass |
-| **7000 N, release 2e-7** | 0.5 | 7699 N | 17078 W | 26420 W | 0.317 | pass |
-| **7000 N, release 2e-7** | 1.0 | 8029 N | 13327 W | 26345 W | 0.331 | pass |
+| limiter | turbulence | peak force | power | power [%] | peak power | depower | criteria |
+|--|--|--|--|--|--|--|--|
+| off | 0 | 7086 N | 21931 W | 100.0 | 24717 W | 0.302 | pass |
+| off | 0.272 | 8025 N | 21573 W | 98.4 | 28054 W | 0.302 | pass |
+| 7000 N, release 1e-5 | 0.5 | 8349 N | 19507 W | 88.9 | 28495 W | 0.308 | pass |
+| 7000 N, release 2e-7 | 0.75 | 8021 N | 15428 W | 70.3 | 26027 W | 0.322 | pass |
+| 7000 N, release 2e-7 | 1.0 | 8029 N | 13327 W | 60.8 | 26345 W | 0.331 | pass |
 
-The bold rows are the fixed settings in `data/fc_settings_reelout.yaml`; the turbulence
-schedule below overrides the maximum and the release rate per run.
+Each row is what the [turbulence schedule](#turbulence-schedule) flies at that level;
+below its first row (0.272) the limiter stays off.
 
-- **Power.** Without the limiter all three levels harvested 21.2-21.6 kW, the two
-  higher ones while failing the force criterion. An extra 0.03 of depower costs a
+- **Power.** Without turbulence the run harvests 21.9 kW. Without the limiter 0.272,
+  0.5 and 1.0 harvested 21.2-21.6 kW, the two higher ones while failing the force
+  criterion. An extra 0.03 of depower costs a
   lot here. Measured power at
   turbulence 1.0 is 0.58 of the optimizer's prediction. The mean tether force falls
   to 4.7 kN and the winch leaves `v_sat` (mean 2.81 m/s).
 - **Steering.** At turbulence 1.0 the steering reaches the 0.32 command limit and
   the steering tape is rate-limited 15 % of the time. The path is still tracked:
-  RMS cross-track error 1.00-1.01° in all three bold runs.
-- **Low turbulence pays too.** At 0.272 the run already passed without the limiter,
-  and the limiter still costs 10 % power. Any reel-out scenario whose force goes
-  above 7000 N now flies with more depower.
+  RMS cross-track error 1.00-1.04° in all five runs.
+- **Low turbulence pays with a fixed release rate.** A fixed 2e-7 at every level cost
+  10 % at 0.272 (19336 W) and 20 % at 0.5 (17078 W). The schedule avoids that: 0 % at
+  0.272 and 9 % at 0.5.
 
 ## Raising `v_sat` as well
 
@@ -164,6 +166,7 @@ archived copies of the settings files do not show these overrides; the run log d
 The runs above are in `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/`. `v07` is
 the newest run, and `v07_2`, `v07_3`, … are older runs, newest first. The `v_sat` runs at 3.8 and 4.0 m/s are
 in `output/archives/2026-12-18_150543` and `2026-12-18_150336`; the 3.65 m/s run
-was not archived. The schedule runs are `2026-12-18_151513` (0.5), `_151943` (0.75,
+was not archived. The turbulence-0 run is `2026-12-18_114136`. The schedule runs are
+`2026-12-18_151513` (0.5), `_151943` (0.75,
 interpolated) and `_152149` (0.75, release 2e-7). `output/` is
 not tracked by git. Each run folder carries copies of the settings files it flew with.
