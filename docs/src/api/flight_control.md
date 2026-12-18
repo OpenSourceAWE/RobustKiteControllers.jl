@@ -26,6 +26,7 @@ low_wind_reference
 apply_low_wind_schedule!
 turbulence_schedule
 apply_turbulence_schedule!
+preload_wind_scale
 ```
 
 ## Course controller
