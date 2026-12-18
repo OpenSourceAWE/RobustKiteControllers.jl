@@ -1,0 +1,107 @@
+# Turbulence: force peaks in the figure-eight and the phase-4 force limiter
+
+Findings of 2026-12-18 from Cabauw 7 m/s with a 150 m reel-out
+(`examples/simple_opt_reelout.jl`, project `system_reelout_cabauw.yaml`), flown at
+`rel_turbulence` 0.272, 0.5 and 1.0. The dated record is in
+[fig8_tuning_log.md](fig8_tuning_log.md) under "2026-12-18".
+
+## Summary
+
+- Without a limiter the run passes at turbulence 0.272 (peak 8025 N). It **fails
+  the 8400 N force criterion** at 0.5 (9083 N) and at 1.0 (12021 N). All other
+  criteria pass.
+- **Every peak is in phase 4**, the figure-eight. Phases 0-3 stay below 7.7 kN and
+  phase 5 below 6.2 kN.
+- **The cause is the winch, not the controller.** The winch runs in speed control
+  for the whole reel-out, and `v_set = kv·√F` reaches `v_sat` = 3.5 m/s at about
+  7360 N. Above that the drum cannot give way, so a gust goes straight into the
+  tether force. The upper force controller never engages (0 % of the time).
+- **Depower alone can hold the limit, but at a high power cost.** With the phase-4
+  force limiter (`pattern_force_extra`) all three levels pass all 10 criteria, at
+  −10 %, −20 % and −37 % reel-out power.
+
+## The gusts
+
+At turbulence 1.0 the wind at the kite jumps from about 15 to 19 m/s within
+0.2 s. The tether force follows: it rises from 7.9 to 11.8 kN in about 0.3 s, with
+the apparent wind at 42-44 m/s. The largest peaks fall within ±13° of azimuth of the
+crossing.
+
+The depower tape is rate-limited to `v_depower` = 0.075/s, so it moves only about
+0.02 in 0.3 s. A limiter that reacts to each gust separately is too slow. It has to
+keep a margin from the gusts before.
+
+## The phase-4 force limiter
+
+`pattern_force_extra` (`src/loop_decisions.jl`) integrates the tether force
+against `depower_f4_target`. It winds up with `depower_f4_gain_up` above the target
+and down with `depower_f4_gain_down` below it. The result stays between 0 and
+`depower_f4_max`. `depower_command!` adds it to the optimizer's depower in phase 4
+only. The settings are in the `reelout:` section of `data/fc_settings_reelout.yaml`;
+`depower_f4_max: 0` turns the limiter off.
+
+| setting | value |
+|--|--|
+| `depower_f4_target` | 7000 N |
+| `depower_f4_gain_up` | 1e-4 1/(N s) |
+| `depower_f4_gain_down` | 2e-7 1/(N s) |
+| `depower_f4_max` | 0.06 |
+
+**The wind-down gain is what makes it work.** At 1e-5 the extra depower drained
+within 1-2 s after each gust: inside every 2 s window the depower swung between
+0.299 and 0.325, and the next gust met no margin. At 2e-7 the margin holds through
+the run. In effect the limiter becomes a fixed depower offset that switches on the
+first time the force passes the target.
+
+## Results
+
+Cabauw 7 m/s, 150 → 380 m. "Power" is the mean reel-out power, "peak power" the
+maximum reel-out power in phase 4 and "depower" the mean depower in phase 4.
+
+| limiter | turbulence | peak force | power | peak power | depower | criteria |
+|--|--|--|--|--|--|--|
+| off | 0.272 | 8025 N | 21573 W | 28054 W | 0.302 | pass |
+| off | 0.5 | 9083 N | 21445 W | 31823 W | 0.302 | fail |
+| off | 1.0 | 12021 N | 21166 W | 42211 W | 0.302 | fail |
+| 7000 N, wind-down 1e-5 | 0.5 | 8337 N | 19507 W | 28341 W | 0.308 | pass |
+| 7000 N, wind-down 1e-5 | 1.0 | 9336 N | 17147 W | 30887 W | 0.313 | fail |
+| 7200 N, wind-down 1e-6 | 1.0 | 8992 N | 15307 W | 29643 W | 0.323 | fail |
+| **7000 N, wind-down 2e-7** | 0.272 | 7377 N | 19336 W | 25273 W | 0.309 | pass |
+| **7000 N, wind-down 2e-7** | 0.5 | 7699 N | 17078 W | 26420 W | 0.317 | pass |
+| **7000 N, wind-down 2e-7** | 1.0 | 8029 N | 13327 W | 26345 W | 0.331 | pass |
+
+The bold rows are the settings now in `data/fc_settings_reelout.yaml`.
+
+- **Power.** An extra 0.03 of depower costs a lot here. Measured power at
+  turbulence 1.0 is 0.58 of the optimizer's prediction. The mean tether force falls
+  to 4.7 kN and the winch leaves `v_sat` (mean 2.81 m/s).
+- **Steering.** At turbulence 1.0 the steering reaches the 0.32 command limit and
+  the steering tape is rate-limited 15 % of the time. The path is still tracked:
+  RMS cross-track error 1.00-1.01° in all three bold runs.
+- **Low turbulence pays too.** At 0.272 the run already passed without the limiter,
+  and the limiter still costs 10 % power. Any reel-out scenario whose force goes
+  above 7000 N now flies with more depower.
+
+## Open
+
+- **Only Cabauw 7 m/s was flown.** The other wind speeds and Maasvlakte have not
+  been re-flown with the limiter.
+- **The winch side was not tried.** The peaks exist because the reel-out speed is
+  saturated. A higher `v_sat`, or a force limit that can reel out faster during a
+  gust, would attack the cause rather than give up lift all the time.
+- **A turbulence-dependent setting** (limiter off or with a faster wind-down at low
+  turbulence) would remove the 10 % cost at 0.272. The controller does not know the
+  turbulence level today.
+
+## Reproducing
+
+Set `default_turbulence` in `data/gui.yaml` (or use `select_turbulence()`) and the
+wind speed to 7.0, then run
+
+```julia
+run_example("simple_opt_reelout.jl"; show_plots = false)
+```
+
+The runs above are in `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/`. `v07` is
+the newest run, and `v07_2`, `v07_3`, … are older runs, newest first. `output/` is
+not tracked by git. Each run folder carries copies of the settings files it flew with.
