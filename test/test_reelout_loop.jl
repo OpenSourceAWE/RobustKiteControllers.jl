@@ -233,14 +233,16 @@ end
         @test st.dp_final_extra_peak == st.dp_final_extra
         st.dp_final_extra = 0.1
         @test depower_command!(st, setup, plant(8000.0), 30.0, 5, 5, 0.3)[1] == 0.42   # capped
-        # The phase-4 force limiter adds its extra to the optimizer's depower, in phase 4 only.
+        # The force limiter adds its extra to the optimizer's depower from phase 3 on, not before.
         f4 = FC_Settings(lim; depower_f4_target = 7000.0, depower_f4_gain_up = 1e-4, depower_f4_max = 0.06)
         setup = (; tos = TrajOptSettings(; path_blend_time = 6.0), fcs = f4)
         st = RunState(; cc = cc(), depower_flown_opt = 0.30)
-        @test depower_command!(st, setup, plant(9000.0), 10.0, 3, 3, 0.30)[1] ≈ 0.30
+        @test depower_command!(st, setup, plant(9000.0), 5.0, 2, 2, 0.34)[1] == 0.34
         @test st.dp_f4_extra == 0.0
-        dp, _ = depower_command!(st, setup, plant(9000.0), 20.0, 4, 4, 0.30)
+        dp, _ = depower_command!(st, setup, plant(9000.0), 10.0, 3, 3, 0.30)
         @test st.dp_f4_extra ≈ 1e-4 * 2000.0 * 0.01 && dp ≈ 0.30 + st.dp_f4_extra
+        dp, _ = depower_command!(st, setup, plant(9000.0), 20.0, 4, 4, 0.30)
+        @test st.dp_f4_extra ≈ 2 * 1e-4 * 2000.0 * 0.01 && dp ≈ 0.30 + st.dp_f4_extra
         @test st.dp_f4_extra_peak == st.dp_f4_extra
     end
 

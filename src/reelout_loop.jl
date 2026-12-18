@@ -121,7 +121,8 @@ end
     depower_command!(st, setup, plant, t, phase_before, phase, rel_depower) -> (rel_depower, phase)
 
 The depower actually flown: the optimizer's, ramped over `path_blend_time` in phases 3 and 4, plus
-the phase-4 force limiter's extra ([`pattern_force_extra`](@ref)); phase 5 once the reel-out is done;
+the force limiter's extra ([`pattern_force_extra`](@ref)), from phase 3 on so its margin is built
+before the first lap; phase 5 once the reel-out is done;
 the soft-stop ramp toward `depower_final`; and the phase-5 force limiter.
 """
 function depower_command!(st::RunState, setup, plant, t, phase_before, phase, rel_depower)
@@ -142,7 +143,7 @@ function depower_command!(st::RunState, setup, plant, t, phase_before, phase, re
         w_dp >= 1.0 && (st.depower_blend_to = nothing)
         rel_depower = st.depower_flown
     end
-    if phase == 4 && fcs.reelout.depower_f4_max > 0
+    if phase in (3, 4) && fcs.reelout.depower_f4_max > 0
         st.dp_f4_extra = pattern_force_extra(fcs, st.dp_f4_extra, plant.force, plant.dt)
         rel_depower += st.dp_f4_extra
         st.dp_f4_extra > st.dp_f4_extra_peak && (st.dp_f4_extra_peak = st.dp_f4_extra)
