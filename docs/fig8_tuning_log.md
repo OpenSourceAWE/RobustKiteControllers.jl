@@ -6734,3 +6734,50 @@ in `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/v07*`:
   rate-limited 15 % of the time. RMS d is unchanged (1.00-1.01°).
 - **Open.** Depower alone is an expensive way to clip gusts. The winch side (the `v_sat`
   saturation) was not tried. The settings were flown at Cabauw 7 m/s only.
+
+## 2026-12-18 — Turbulence schedule: how the rows were found
+
+The runs behind the rows of the turbulence schedule in [turbulence.md](turbulence.md).
+Failures are on the 8400 N force criterion unless noted.
+
+| wind | turbulence | setting | peak force | power | criteria |
+|--|--|--|--|--|--|
+| 7 m/s | 0.5 | release 1e-5 | 8349 N | 19507 W | pass |
+| 8 m/s | 0.5 | release 1e-5 | 8590 N | 19570 W | fail |
+| 8 m/s | 0.5 | release 2e-7 | 7632 N | 16288 W | pass |
+| 7 m/s | 0.75 | release 1.4e-6 (interpolated) | 8638 N | 16273 W | fail |
+| 7 m/s | 0.75 | release 2e-7 | 8021 N | 15428 W | pass |
+| 7 m/s | 1.0 | target 7000 N | 8029 N | 13327 W | pass |
+| 8 m/s | 1.0 | target 7000 N | 8663 N | 12088 W | fail |
+| 8 m/s | 1.0 | target 6500 N | 8193 N | 11450 W | pass |
+| 5 m/s | 1.0 | target 6500 N | 8559 N | 11778 W | fail |
+| 5 m/s | 1.0 | max 0.08 | 8559 N | 10844 W | fail |
+| 5 m/s | 1.0 | limiter from phase 3 | 8273 N | 11686 W | pass |
+| 10 m/s | 1.0 | target 6500 N | 8814 N | 11452 W | fail |
+| 10 m/s | 1.0 | target 6000 N | 8270 N | 10617 W | fail (cross-track 8.45°) |
+| 10 m/s | 1.0 | target 6250 N | 8598 N | 10992 W | fail (and cross-track) |
+| 10 m/s | 1.0 | `gain_up` 3e-4 | 8620 N | 10653 W | fail (and cross-track) |
+| 10 m/s | 1.0 | preload 0.03 | 7393 N | 12411 W | pass |
+| 3 m/s | 1.0 | preload 0.03 | 3893 N | 4607 W | pass, −3.1 % power |
+| 4 m/s | 1.0 | preload 0.03 | – | 10585 W | pass, −4.8 % power |
+
+- **The fast release at 0.5 holds at 7 m/s only.** At 8 m/s it fails, so 0.5 flies
+  2e-7, which costs 7 m/s 2.4 kW (19507 → 17112 W).
+- **At 1.0 the 8 m/s peaks come early** (t = 19.5 and 29 s), while the extra depower
+  is still building. A lower target builds it sooner; at 7 m/s that costs 1.7 kW
+  (13327 → 11633 W).
+- **At 5 m/s and 1.0 the only peak above 7.2 kN comes 2 s into the first lap**
+  (t = 20.4 s), at an extra depower of 0.016. A higher maximum cannot reach it; running
+  the limiter from phase 3 on, where the force already passes 7 kN, can. The re-flown
+  runs at 5-8 m/s with the limiter from phase 3 all pass; their power moved by −4 to
+  +3 %.
+- **At 10 m/s and 1.0 a lower target or a faster wind-up trades force for tracking.**
+  More depower widens the turns, and the baseline already reached 7.96° of the 8°
+  cross-track limit. Neither acts before the gust at the phase-4 entry; the preload
+  does. A faster depower blend in phase 3 would not help either: the blend had already
+  reached the optimizer's depower at the peak.
+- **The preload costs power in low wind**, where the force is far below the limit:
+  3-5 % at 3 and 4 m/s. The wind factor turns it off there. From 5 to 9 m/s it moved
+  power by −3.8 to +1.7 % and lowered the peak force at 5 and 9 m/s by 250-430 N.
+- **0.75 needs its own row**: log-linear interpolation between 0.5 and 1.0 was too
+  optimistic before 0.5 moved to 2e-7.
