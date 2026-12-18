@@ -1,6 +1,6 @@
 # Turbulence: force peaks in the figure-eight and the phase-4 force limiter
 
-Findings of 2026-12-18 from Cabauw 7 and 8 m/s with a 150 m reel-out
+Findings of 2026-12-18 from Cabauw 6, 7 and 8 m/s with a 150 m reel-out
 (`examples/simple_opt_reelout.jl`, project `system_reelout_cabauw.yaml`), flown at
 `rel_turbulence` 0, 0.272, 0.5, 0.75 and 1.0. The dated record is in
 [fig8_tuning_log.md](fig8_tuning_log.md) under "2026-12-18".
@@ -20,8 +20,8 @@ Findings of 2026-12-18 from Cabauw 7 and 8 m/s with a 150 m reel-out
   force limiter (`pattern_force_extra`) all three levels pass all 10 criteria, at
   −10 %, −20 % and −37 % reel-out power.
 - **A schedule on the turbulence level** picks the limiter's maximum, release rate
-  and target per run. With it every level passes at 7 and 8 m/s, at 98-99 % of the
-  turbulence-free power at 0.272, 78 % at 0.5 and 53-55 % at 1.0.
+  and target per run. With it every level passes at 6, 7 and 8 m/s, at 98-100 % of
+  the turbulence-free power at 0.272, 72-79 % at 0.5 and 50-55 % at 1.0.
 
 ## The gusts
 
@@ -66,6 +66,11 @@ all 10 criteria.
 
 | wind | turbulence | limiter | peak force | power | power [%] | peak power | depower |
 |--|--|--|--|--|--|--|--|
+| 6 m/s | 0 | off | 7576 N | 23838 W | 100.0 | 26512 W | 0.267 |
+| 6 m/s | 0.272 | off | 8203 N | 23805 W | 99.9 | 28668 W | 0.267 |
+| 6 m/s | 0.5 | 7000 N, release 2e-7 | 7862 N | 17051 W | 71.5 | 27500 W | 0.290 |
+| 6 m/s | 0.75 | 7000 N, release 2e-7 | 8175 N | 14931 W | 62.6 | 28658 W | 0.298 |
+| 6 m/s | 1.0 | 6500 N, release 2e-7 | 7940 N | 11888 W | 49.9 | 27739 W | 0.314 |
 | 7 m/s | 0 | off | 7086 N | 21931 W | 100.0 | 24717 W | 0.302 |
 | 7 m/s | 0.272 | off | 8025 N | 21573 W | 98.4 | 28054 W | 0.302 |
 | 7 m/s | 0.5 | 7000 N, release 2e-7 | 7699 N | 17112 W | 78.0 | 26420 W | 0.317 |
@@ -83,9 +88,13 @@ all 10 criteria.
   the force falls with it.
 - **Steering.** At turbulence 1.0 the steering reaches the 0.32 command limit and
   the steering tape is rate-limited up to 15 % of the time. RMS cross-track error is
-  1.00-1.05° in every run except 8 m/s at 1.0 (1.60°).
-- **Margins.** The closest to the 8400 N limit are 8 m/s at 1.0 (207 N) and at 0.75
-  (333 N). Peak power stays below 30 kW everywhere.
+  0.90-1.05° in every run except 8 m/s at 1.0 (1.60°).
+- **Margins.** The closest to the 8400 N limit are 6 m/s at 0.272 (197 N, limiter
+  off), 8 m/s at 1.0 (207 N) and 6 m/s at 0.75 (225 N). At 6 m/s and 1.0 the extra
+  depower reaches its 0.06 maximum, so there is no reserve left. Peak power stays
+  below 30 kW everywhere.
+- **The relative cost is highest at 6 m/s**: 71.5 % at 0.5 and 49.9 % at 1.0, against
+  78-79 % and 53-55 % at 7 and 8 m/s.
 
 ## Raising `v_sat` as well
 
@@ -159,7 +168,7 @@ How the rows were found (all failures are on the 8400 N force criterion):
 
 ## Open
 
-- **Only Cabauw 7 and 8 m/s were flown.** The other wind speeds and Maasvlakte have
+- **Only Cabauw 6, 7 and 8 m/s were flown.** The other wind speeds and Maasvlakte have
   not been re-flown with the limiter. The schedule is keyed on turbulence only; one
   that also used the wind speed could give 7 m/s back the faster release at 0.5.
 - **A faster winch response.** A higher `v_sat` alone does not help (see above),
@@ -185,7 +194,8 @@ The runs with the current schedule are in `output/archives/`: 7 m/s at 0 and 0.7
 `2026-12-18_114136` and `_152149`, at 0.272 in
 `output/scenarios_0.272_turb/cabauw/v07_2`, at 0.5 and 1.0 in `_160552` and
 `_160758`; 8 m/s at 0, 0.272 and 0.75 in `_154330`, `_154502` and `_154837`, at 0.5
-and 1.0 in `_160838` and `_160929`. The `v_sat` runs at 3.8 and 4.0 m/s are in
+and 1.0 in `_160838` and `_160929`; 6 m/s at 0, 0.272, 0.5, 0.75 and 1.0 in
+`_161910`, `_162021`, `_162223`, `_162428` and `_163052`. The `v_sat` runs at 3.8 and 4.0 m/s are in
 `_150543` and `_150336`; the 3.65 m/s run was not archived. Older runs are in
 `output/scenarios_{0.272,0.5,1.0}_turb/cabauw/`, where `v07` is the newest and `v07_2`,
 `v07_3`, … are older, newest first. `output/` is not tracked by git. Each run folder
