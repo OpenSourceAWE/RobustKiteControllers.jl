@@ -133,7 +133,8 @@ window, so scoring the whole window against the FIRST path's number compares the
 measurement to a path that was not in the air for some of it. `rp.idx` is that
 window's samples, so every share (`weighted_prediction`) is measured over exactly
 the samples `measured_W` averages. Adds the free-speed upper bound (`free_speed_reference`)
-where the ratio is notable and the force low. The measured power goes to
+where the ratio is notable and the force low, unless the phase-4 force limiter engaged:
+its extra depower already explains the shortfall. The measured power goes to
 `st.opt_power_meas` for the finished-run marker.
 """
 function power_comparison(setup, st::RunState, sl, rp, p4)
@@ -187,7 +188,7 @@ function power_comparison(setup, st::RunState, sl, rp, p4)
                           (opt_power_meas / opt_power_pred_eff <= FREE_SPEED_RATIO_MAX ||
                            opt_power_meas / opt_power_pred_eff >= FREE_SPEED_RATIO_MIN_HIGH)
     if !isnothing(rp) && tos.server.free_speed_reference_points >= 2 && !isnothing(p4) &&
-       p4.force.min < FREE_SPEED_FORCE_MAX && power_ratio_notable
+       p4.force.min < FREE_SPEED_FORCE_MAX && power_ratio_notable && st.dp_f4_extra_peak == 0
         lengths_ro = Float64.(sl.var_10[rp.idx])
         fs_ref = free_speed_reference(tos, setup.rcs, setup.inflow, setup.guess_az, setup.guess_el,
                                       lengths_ro; min_turn_radius = st.opt_r_min,
