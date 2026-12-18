@@ -8,7 +8,7 @@ Unit tests for the step-wise decisions of the reel-out loop (`src/loop_decisions
 using Test
 using RobustKiteControllers
 import RobustKiteControllers: loop_gain_scale, feedforward_step, blended_depower, stop_depower,
-    final_force_extra, lift_should_start, lap_index_step, reelout_release, reelout_command,
+    final_force_extra, pattern_force_extra, lift_should_start, lap_index_step, reelout_release, reelout_command,
     soft_stop_speed, park_should_start, soft_stop_time
 
 @testset verbose = true "loop_decisions" begin
@@ -82,6 +82,17 @@ import RobustKiteControllers: loop_gain_scale, feedforward_step, blended_depower
         @test final_force_extra(fcs, 0.0, 8000.0, 20.0, 0.0, true, 0.011) > up
         @test final_force_extra(fcs, 0.07, 1e6, 20.0, 0.0, true, 1.0) ≈ 0.07
         @test final_force_extra(fcs, 0.0, 8000.0, 0.0, 0.0, false, 0.011) ≈ up   # no wind: no scaling
+    end
+
+    @testset "pattern_force_limiter" begin
+        f4 = FC_Settings(; depower_f4_target = 7000.0, depower_f4_gain_up = 1e-4,
+                         depower_f4_gain_down = 1e-5, depower_f4_max = 0.06)
+        # Winds up fast above the target and down slowly below it, within 0..depower_f4_max.
+        @test pattern_force_extra(f4, 0.0, 8000.0, 0.01) ≈ 1e-4 * 1000.0 * 0.01
+        @test pattern_force_extra(f4, 0.03, 6000.0, 0.01) ≈ 0.03 - 1e-5 * 1000.0 * 0.01
+        @test pattern_force_extra(f4, 0.0, 6000.0, 0.01) == 0.0
+        @test pattern_force_extra(f4, 0.059, 1e6, 1.0) == 0.06
+        @test pattern_force_extra(FC_Settings(f4; depower_f4_max = 0.0), 0.0, 1e6, 1.0) == 0.0
     end
 
     @testset "lift_and_laps" begin

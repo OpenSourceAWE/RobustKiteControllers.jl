@@ -586,6 +586,8 @@ function recap_block(setup, st::RunState, timing, run_time, scored, p4, power, c
         summary_block["v_ro_av"] = (round(p4.v_ro.av; digits = 2), "mean reel-out speed over phase four [m/s]")
         summary_block["v_ro_max"] = (round(p4.v_ro.max; digits = 2), "max reel-out speed over phase four [m/s]")
         summary_block["av_depower_ro"] = (round(p4.depower_av; digits = 3), "mean KCU depower over phase four [-]")
+        summary_block["max_depower_f4_extra"] = (round(st.dp_f4_extra_peak; digits = 3),
+            "most extra depower the phase-4 force limiter added; 0 when it never engaged or is off [-]")
         # The floor the limiter integrates above: depower_final, or the depower the
         # stop latched at when that is higher (simple_opt_reelout.jl's stop ramp).
         dp_final_floor = isnan(st.stop_dp_entry) ? fcs.reelout.depower_final : max(fcs.reelout.depower_final, st.stop_dp_entry)
