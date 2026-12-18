@@ -1,6 +1,6 @@
 # Turbulence: force peaks in the figure-eight and the phase-4 force limiter
 
-Findings of 2026-12-18 from Cabauw 5, 6, 7 and 8 m/s with a 150 m reel-out
+Findings of 2026-12-18 from Cabauw 4, 5, 6, 7 and 8 m/s with a 150 m reel-out
 (`examples/simple_opt_reelout.jl`, project `system_reelout_cabauw.yaml`), flown at
 `rel_turbulence` 0, 0.272, 0.5, 0.75 and 1.0. The dated record is in
 [fig8_tuning_log.md](fig8_tuning_log.md) under "2026-12-18".
@@ -21,8 +21,9 @@ Findings of 2026-12-18 from Cabauw 5, 6, 7 and 8 m/s with a 150 m reel-out
   −10 %, −20 % and −37 % reel-out power.
 - **A schedule on the turbulence level** picks the limiter's maximum, release rate
   and target per run. With it, and the limiter running from phase 3 on, every level
-  passes at 5, 6, 7 and 8 m/s, at 98-101 % of the turbulence-free power at 0.272,
-  72-79 % at 0.5 and 51-53 % at 1.0.
+  passes at 4-8 m/s. From 5 m/s up the runs keep 98-101 % of the turbulence-free
+  power at 0.272, 72-79 % at 0.5 and 51-53 % at 1.0; at 4 m/s the force stays far
+  below the limit and turbulence costs at most 3 %.
 
 ## The gusts
 
@@ -68,6 +69,11 @@ all 10 criteria.
 
 | wind | turbulence | limiter | peak force | power | power [%] | peak power | depower |
 |--|--|--|--|--|--|--|--|
+| 4 m/s | 0 | off | 5363 N | 11498 W | 100.0 | 15705 W | 0.226 |
+| 4 m/s | 0.272 | off | 5632 N | 11440 W | 99.5 | 16556 W | 0.226 |
+| 4 m/s | 0.5 | 7000 N, release 2e-7 | 6026 N | 11386 W | 99.0 | 18072 W | 0.226 |
+| 4 m/s | 0.75 | 7000 N, release 2e-7 | 6434 N | 11303 W | 98.3 | 19848 W | 0.226 |
+| 4 m/s | 1.0 | 6500 N, release 2e-7 | 6821 N | 11124 W | 96.7 | 21262 W | 0.226 |
 | 5 m/s | 0 | off | 7640 N | 22622 W | 100.0 | 26736 W | 0.226 |
 | 5 m/s | 0.272 | off | 8196 N | 22840 W | 101.0 | 28684 W | 0.226 |
 | 5 m/s | 0.5 | 7000 N, release 2e-7 | 7647 N | 17723 W | 78.3 | 26364 W | 0.248 |
@@ -95,13 +101,16 @@ all 10 criteria.
   the force falls with it.
 - **Steering.** At turbulence 1.0 the steering reaches the 0.32 command limit and
   the steering tape is rate-limited up to 15 % of the time. RMS cross-track error is
-  0.68-1.08° in every run except 8 m/s at 1.0 (1.54°).
+  0.53-1.08° in every run except 8 m/s at 1.0 (1.54°), lowest at 4 m/s.
 - **Margins.** The closest to the 8400 N limit are 5 m/s at 0.75 (116 N) and at 1.0
   (127 N), then 6 m/s at 0.272 (197 N, limiter off). At 5 and 8 m/s and 1.0 the extra
   depower reaches its 0.06 maximum, so there is no reserve left. Peak power stays
   below 30 kW everywhere (at most 28.7 kW).
 - **The relative cost is highest at 6 m/s**: 71.5 % at 0.5, against 78-79 % at 5, 7
-  and 8 m/s. At 1.0 all four wind speeds keep 51-53 %.
+  and 8 m/s. At 1.0 the wind speeds from 5 m/s up keep 51-53 %.
+- **4 m/s is below the force limit at every level.** Mean power is about half that of
+  5-8 m/s, the peak force at 1.0 is 6821 N, and the limiter adds only 0.004 depower
+  there, so turbulence costs at most 3.3 %.
 
 ## Raising `v_sat` as well
 
@@ -183,7 +192,7 @@ How the rows were found (all failures are on the 8400 N force criterion):
 
 ## Open
 
-- **Only Cabauw 5, 6, 7 and 8 m/s were flown.** The other wind speeds and Maasvlakte have
+- **Only Cabauw 4-8 m/s were flown.** The other wind speeds and Maasvlakte have
   not been re-flown with the limiter. The schedule is keyed on turbulence only; one
   that also used the wind speed could give 7 m/s back the faster release at 0.5.
 - **A faster winch response.** A higher `v_sat` alone does not help (see above),
@@ -211,6 +220,7 @@ plus the time below (turbulence 0, 0.272, 0.5, 0.75, 1.0); 7 m/s at 0.272 is in
 
 | wind | 0 | 0.272 | 0.5 | 0.75 | 1.0 |
 |--|--|--|--|--|--|
+| 4 m/s | 172241 | 172442 | 172605 | 172713 | 172844 |
 | 5 m/s | 163811 | 163842 | 170547 | 170328 | 170245 |
 | 6 m/s | 161910 | 162021 | 170625 | 170705 | 170931 |
 | 7 m/s | 114136 | – | 171014 | 171101 | 171300 |
