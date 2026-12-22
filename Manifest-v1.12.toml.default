@@ -3523,7 +3523,7 @@ version = "0.2.8"
 
 [[deps.SymbolicAWEModels]]
 deps = ["ADTypes", "AtmosphericModels", "DataInterpolations", "Dates", "DocStringExtensions", "ForwardDiff", "KiteGeometry", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "LinearSolve", "ModelingToolkit", "OrderedCollections", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "Parameters", "Pkg", "PrecompileTools", "Printf", "Reexport", "SHA", "Serialization", "SparseArrays", "StaticArrays", "Statistics", "Suppressor", "SymbolicIndexingInterface", "SymbolicUtils", "Symbolics", "TOML", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "178803c9863ee8e805cdfeb3de778d920c75db93"
+git-tree-sha1 = "5302932c25e3ee8a6e421fcab05ba5cd73c37088"
 repo-rev = "main"
 repo-url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"
 uuid = "9c9a347c-5289-41db-a9b9-25ccc76c3360"
