@@ -56,10 +56,10 @@ psi_prime = heading + w_course * wrap2pi(course_shifted - heading)
 
 The raw tangent-frame course has its zero pointing *away* from zenith, whereas
 the bearing convention used everywhere else in the guidance is `0` = towards
-zenith, positive towards larger azimuth. The $+\pi$ puts course and heading on the
-same zero and the same sign, which is a precondition for (1) being meaningful at
-all — blending two angles measured in different frames would produce a signal
-that is neither.
+zenith, positive towards larger guidance azimuth (KiteUtils' azimuth mirrored).
+The $+\pi$ puts course and heading on the same zero and the same sign, which is
+a precondition for (1) being meaningful at all — blending two angles measured in
+different frames would produce a signal that is neither.
 
 ### Optional bypass on the pattern
 

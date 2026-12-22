@@ -355,7 +355,7 @@ end
         # Both tape (`steering`) and command (`set_steering`) are read by the metrics.
         mk(azf, elf = t -> deg2rad(45.0)) =
                   (; time = tt,
-                   azimuth = Float32.(azf.(tt)),
+                   azimuth = Float32.(guidance_azimuth.(azf.(tt))),
                    elevation = Float32.(elf.(tt)),
                    heading = zeros(Float32, n),
                    var_01 = zeros(Float32, n),
@@ -418,7 +418,7 @@ end
         tt = collect(0.0:dt:60.0)
         n = length(tt)
         mk(azf, elf) = (; time = tt,
-                        azimuth = Float32.(azf.(tt)),
+                        azimuth = Float32.(guidance_azimuth.(azf.(tt))),
                         elevation = Float32.(elf.(tt)),
                         heading = zeros(Float32, n),
                         var_01 = zeros(Float32, n),
@@ -479,7 +479,8 @@ end
         az = [deg2rad(amp[i] * sin(2pi * tt[i] / T)) for i in eachindex(tt)]
         el = [deg2rad(el_centre[i] + 0.5 * hgt[i] * sin(2 * 2pi * tt[i] / T))
               for i in eachindex(tt)]
-        sl = (; time = tt, azimuth = Float32.(az), elevation = Float32.(el),
+        sl = (; time = tt, azimuth = Float32.(guidance_azimuth(az)),
+              elevation = Float32.(el),
               heading = zeros(Float32, n), var_01 = zeros(Float32, n),
               set_steering = zeros(Float32, n), steering = zeros(Float32, n),
               winch_force = [Float32[100, 0, 0, 0] for _ in 1:n])
@@ -532,7 +533,8 @@ end
         tt = collect(0.0:dt:60.0)
         n = length(tt)
         mk(f) = (; time = tt,
-                 azimuth = Float32.(deg2rad.(40 .* sin.(2pi .* tt ./ 10))),
+                 azimuth = Float32.(guidance_azimuth(deg2rad.(40 .* sin.(2pi .* tt ./ 10))
+                                                    )),
                  elevation = fill(Float32(deg2rad(45)), n),
                  heading = zeros(Float32, n), var_01 = zeros(Float32, n),
                  set_steering = zeros(Float32, n), steering = zeros(Float32, n),

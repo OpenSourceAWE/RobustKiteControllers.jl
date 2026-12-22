@@ -45,6 +45,7 @@ The outer loop: an attractor point runs ahead of the kite along the reference pa
 FigureEightSettings
 FigureEightController
 navigate_fig8
+guidance_azimuth
 calc_attractor
 attractor_index
 signed_cross_track

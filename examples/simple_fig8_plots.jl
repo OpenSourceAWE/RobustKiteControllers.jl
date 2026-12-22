@@ -94,7 +94,7 @@ end
 # Skip t=0: the guidance slots are filled from the first `step!` onward.
 rng = 2:length(sl.time)
 
-az_deg = rad2deg.(sl.azimuth[rng])
+az_deg = rad2deg.(guidance_azimuth(sl.azimuth[rng]))
 el_deg = rad2deg.(sl.elevation[rng])
 
 # Written out rather than `norm.` so this script needs no LinearAlgebra import.
