@@ -133,6 +133,10 @@ Base.@kwdef mutable struct RunState
     dp_final_extra::Float64 = 0.0
     "[-] the most it asked for, for the summary"
     dp_final_extra_peak::Float64 = 0.0
+    "[-] phase-4 force limiter's depower above the optimizer's"
+    dp_f4_extra::Float64 = 0.0
+    "[-] the most it asked for, for the summary"
+    dp_f4_extra_peak::Float64 = 0.0
     "[-] depower commanded last step; the gain reads c1 there"
     rel_depower_prev::Float64 = NaN
     "[-] current blended output"

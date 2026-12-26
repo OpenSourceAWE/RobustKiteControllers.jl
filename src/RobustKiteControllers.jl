@@ -53,6 +53,7 @@ export set_fc_field!, get_fc_field, winch_force_gains, project_file, fc_settings
 export apply_overrides!
 export attractor_distance, guidance_rate, wind_schedule, apply_wind_schedule!
 export low_wind_schedule, high_wind_l_tether, low_wind_reference, apply_low_wind_schedule!
+export turbulence_schedule, apply_turbulence_schedule!, preload_wind_scale
 export turn_rate_coeffs_file, course_loop_model_file, kite_correction_file, winch_table_file, traj_opt_settings_file
 
 # Externally optimized flight path (examples/simple_opt_fig8.jl)
@@ -155,6 +156,7 @@ include("opt_request.jl")
 include("opt_conditions.jl")
 # After opt_conditions.jl and traj_opt_settings.jl: the low-wind schedule of a reel-out run.
 include("low_wind_schedule.jl")
+include("turbulence_schedule.jl")
 # Pure accept gate of a re-optimized path of examples/simple_opt_reelout.jl.
 include("reopt_gate.jl")
 # Step-wise decisions of the reel-out loop of examples/simple_opt_reelout.jl.

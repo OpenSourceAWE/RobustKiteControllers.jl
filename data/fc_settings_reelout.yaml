@@ -105,7 +105,24 @@ fc_settings:
     depower_final_f_target: 7500.0 # Force the limiter holds, under 8400 N by the lobe swing [N]
     depower_final_f_gain: 6.0e-5 # Limiter integrator gain, depower per N per s    [1/(N s)]
     depower_final_f_gain_stop: 1.0e-4 # Same during the soft-stop ramp: 0.35 -> 0.40 in 3 s [1/(N s)]
-    park_final:         true     # Phase 5 steers straight up (course 0), out of the power zone [-]
+    # Phase-4 force limiter: the winch is at v_sat above ~7360 N, so a gust goes straight into the force.
+    depower_f4_target:    7000.0 # Force above which extra depower winds up            [N]
+    depower_f4_gain_up:   1.0e-4 # Wind-up gain above the target                        [1/(N s)]
+    depower_f4_gain_down: 2.0e-7 # Release rate below it; slow, holds a margin over a gusty spell [1/(N s)]
+    depower_f4_max:       0.06   # Most extra depower; 0 = off                          [-]
+    depower_f4_preload:   0.0    # Extra depower phase 3 starts with                    [-]
+    # Schedule on the run's turbulence level (2026-12-18, Cabauw 7 and 8 m/s): 0.272 passes without
+    # the limiter; 0.5 at 8 m/s fails at release 1e-5 (8590 N) and passes at 2e-7 (7632 N); 0.75 at the
+    # interpolated 1.4e-6 failed at 7 m/s (8638 N), hence its own row; 1.0 at 8 m/s fails at target
+    # 7000 N (8663 N) and passes at 6500 N (8193 N).
+    depower_f4_turbulence:           [0.272, 0.5, 0.75, 1.0] # Turbulence levels, ascending; [] = fixed values above [-]
+    depower_f4_max_turbulence:       [0.0, 0.06, 0.06, 0.06] # depower_f4_max per level, linear between [-]
+    depower_f4_gain_down_turbulence: [1.0e-5, 2.0e-7, 2.0e-7, 2.0e-7] # depower_f4_gain_down per level, log-linear [1/(N s)]
+    depower_f4_target_turbulence:    [7000.0, 7000.0, 7000.0, 6500.0] # depower_f4_target per level, linear; [] = fixed [N]
+    depower_f4_preload_turbulence:   [0.0, 0.0, 0.0, 0.03] # depower_f4_preload per level, linear; [] = fixed [-]
+    depower_f4_preload_wind:         [4.0, 5.0] # Wind speeds of the preload's factor, ascending; [] = factor 1 [m/s]
+    depower_f4_preload_wind_scale:   [0.0, 1.0] # Factor on depower_f4_preload per wind speed, linear [-]
+    park_final:         true    # Phase 5 steers straight up (course 0), out of the power zone [-]
     park_lead:          6.0      # Parking climb starts this long before reel-out ends [s]
     park_lead_wind_min: 4.0      # Below this mean wind park_lead is off; the early climb stalls at 3.5 m/s (2026-11-29) [m/s]
     park_ramp_time:     4.0      # Parking course ramps from the course in force to 0 over this time; 0 = step [s]
