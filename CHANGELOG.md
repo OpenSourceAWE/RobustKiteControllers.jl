@@ -10,9 +10,9 @@
   Fed the raw azimuth the kite flies away from the path. A log written before KiteUtils 0.14
   scores and plots mirrored.
 - The examples run on SymbolicAWEModels `main` and V3Kite's KiteGeometry port, both
-  sourced from branches until they are released, and on a KiteViewers branch that allows
-  KiteUtils 0.14. They read and write a run through the model (`run_value`,
-  `set_run_value!`) and its structure through `s.sam.definition`; `s.sys` is gone.
+  sourced from branches until they are released, and on KiteViewers 0.7.2. They read a run
+  from the model (`run_value`) and its structure from `s.sam.definition`; `s.sys` is gone.
+- Julia 1.12 is no longer supported, because SymbolicAWEModels `main` needs 1.13.
 - `compress.jl` cuts every `SysState` field sized by the position slots, found from the
   type, instead of a fixed list of twelve; KiteUtils 0.14 has twenty-four.
 - The examples leave the kite settings' `wing_drag_coeff` to V3Kite, which spreads it over

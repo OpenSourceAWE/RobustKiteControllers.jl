@@ -193,7 +193,7 @@ which triggers a ~3 min V3Kite precompile.
 
 `LocalPreferences.toml` (root and `examples/`) sets `[Revise] revise_structs = true`, so a
 live REPL session picks up edits to `struct` definitions (`FC_Settings`,
-`FigureEightSettings`, ...) without a restart. Julia 1.12+ only.
+`FigureEightSettings`, ...) without a restart.
 
 ## Architecture
 
@@ -331,11 +331,11 @@ parameter (`RunSetup{S}`) built by the caller's `init_model`:
 
 ## Current state
 
-- V3Kite, SymbolicAWEModels and KiteViewers are sourced from branches (`url`/`rev`)
-  until their releases: V3Kite's KiteGeometry port with its wing mass and drag
-  (V3Kite.jl#115), SymbolicAWEModels `main` and the KiteViewers branch allowing
-  KiteUtils 0.14. This needs KiteUtils 0.14, KiteGeometry 0.7,
-  VortexStepMethod 6 and KiteViewers 0.7.
+- V3Kite and SymbolicAWEModels are sourced from branches (`url`/`rev`) until their
+  releases: V3Kite's KiteGeometry port (V3Kite.jl#87) and SymbolicAWEModels `main`. This
+  needs KiteUtils 0.14, KiteGeometry 0.8.3, VortexStepMethod 6.1 and KiteViewers 0.7.2.
+- V3Kite.jl#87 does not apply `wing_mass` and `wing_drag_coeff` of the kite settings;
+  V3Kite.jl#115 does. Both are 0.0 in every kite settings file here.
 
 ## Coding conventions
 

@@ -81,7 +81,7 @@ $$
 
 with $L_0$ = `V3_STEERING_L0_BASE` = **1.6 m**, $G_s$ = `V3_STEERING_GAIN` = **1.4 m**,
 and $u_s$ = `rel_steering`. Written to the run as the `rest_length` of segment 89 (left)
-and 87 (right), with `set_run_value!(sam, :segments, i, :rest_length, l)`.
+and 87 (right), as `sam.segments[i].rest_length = l`.
 
 So each side moves up to $\pm 1.4$ m, and the **length difference** is
 
