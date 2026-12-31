@@ -41,13 +41,12 @@ YAML = "ddb6d928-2868-570f-bddf-ab3f9cf99eb6"
 
 [sources]
 RobustKiteControllers = {path = ".."}
-SymbolicAWEModels = {rev = "main", url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"}
 V3Kite = {rev = "agent/86-v3kite-jl-build-the-v3-kites-on-symbolic", url = "https://github.com/OpenSourceAWE/V3Kite.jl"}
 
 [compat]
 KiteViewers = "0.7.2"
 MakieControlPlots = "0.1.20"
 RuntimeGeneratedFunctions = "0.5.24"
-SymbolicAWEModels = "0.20"
+SymbolicAWEModels = "0.21"
 V3Kite = "2"
 WinchControllers = "0.6.2"

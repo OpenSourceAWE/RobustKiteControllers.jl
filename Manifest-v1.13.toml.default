@@ -2,7 +2,7 @@
 
 julia_version = "1.13.6"
 manifest_format = "2.1"
-project_hash = "7eca5ad24a473f2b972120271300d524527a5ae9"
+project_hash = "7c4cffe634434dea1301da18e69f56c864304785"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -3897,11 +3897,10 @@ version = "0.2.8"
 
 [[deps.SymbolicAWEModels]]
 deps = ["ADTypes", "AtmosphericModels", "DataInterpolations", "Dates", "DocStringExtensions", "ForwardDiff", "KiteGeometry", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "LinearSolve", "ModelingToolkit", "OrderedCollections", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "Parameters", "Pkg", "PrecompileTools", "Printf", "Reexport", "SHA", "Serialization", "SparseArrays", "StaticArrays", "Statistics", "Suppressor", "SymbolicIndexingInterface", "SymbolicUtils", "Symbolics", "TOML", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "6013383c9aa85ffa65ab169b14ef14a336b37141"
-repo-rev = "main"
-repo-url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"
+git-tree-sha1 = "f039d9db45fb667f755187386f16f260198f8792"
+registries = "General"
 uuid = "9c9a347c-5289-41db-a9b9-25ccc76c3360"
-version = "0.20.0"
+version = "0.21.0"
 weakdeps = ["GeometryBasics", "MakieControlPlots"]
 
     [deps.SymbolicAWEModels.extensions]
@@ -4151,7 +4150,7 @@ version = "1.29.0"
 
 [[deps.V3Kite]]
 deps = ["AtmosphericModels", "CSV", "DataFrames", "Dates", "DiscretePIDs", "HDF5", "KitePodModels", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "ModelingToolkit", "ModelingToolkitBase", "Parameters", "PrecompileTools", "Printf", "REPL", "Rotations", "Serialization", "StaticArrays", "Statistics", "SymbolicAWEModels", "SymbolicIndexingInterface", "UnPack", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "b5af15f7c2ec2171f914f7df1cbf3200f7b142d9"
+git-tree-sha1 = "48ba659120720952bc77c238544fb2aa5552dadd"
 repo-rev = "agent/86-v3kite-jl-build-the-v3-kites-on-symbolic"
 repo-url = "https://github.com/OpenSourceAWE/V3Kite.jl"
 uuid = "4caac9c8-c726-438f-ab10-3553e918eab1"

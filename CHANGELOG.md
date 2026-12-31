@@ -9,10 +9,10 @@
   `SysState` or a log's azimuth enters: the reel-out loop, `fig8_metrics` and the examples.
   Fed the raw azimuth the kite flies away from the path. A log written before KiteUtils 0.14
   scores and plots mirrored.
-- The examples run on SymbolicAWEModels `main` and V3Kite's KiteGeometry port, both
-  sourced from branches until they are released, and on KiteViewers 0.7.2. They read a run
+- The examples run on SymbolicAWEModels 0.21, KiteViewers 0.7.2 and V3Kite's KiteGeometry
+  port, which is sourced from its branch until it is released. They read a run
   from the model (`run_value`) and its structure from `s.sam.definition`; `s.sys` is gone.
-- Julia 1.12 is no longer supported, because SymbolicAWEModels `main` needs 1.13.
+- Julia 1.12 is no longer supported, because SymbolicAWEModels 0.21 needs 1.13.
 - `compress.jl` cuts every `SysState` field sized by the position slots, found from the
   type, instead of a fixed list of twelve; KiteUtils 0.14 has twenty-four.
 - The examples leave the kite settings' `wing_drag_coeff` to V3Kite, which spreads it over
