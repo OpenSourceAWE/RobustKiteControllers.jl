@@ -4,11 +4,10 @@
 
 ### Changed
 
-- BREAKING: needs KiteUtils 0.14, whose azimuth runs anti-clockwise seen from above. The
-  guidance mirrors it into its own frame with the new `guidance_azimuth`, wherever a
-  `SysState` or a log's azimuth enters: the reel-out loop, `fig8_metrics` and the examples.
-  Fed the raw azimuth the kite flies away from the path. A log written before KiteUtils 0.14
-  scores and plots mirrored.
+- Needs KiteUtils 0.14, whose azimuth runs anti-clockwise seen from above. The guidance
+  mirrors it into its own frame with the new `guidance_azimuth`, wherever a `SysState` or a
+  log's azimuth enters: the reel-out loop, `fig8_metrics` and the examples. A log written
+  before KiteUtils 0.14 scores and plots mirrored.
 - The examples run on SymbolicAWEModels 0.21, KiteViewers 0.7.2 and V3Kite's KiteGeometry
   port, which is sourced from its branch until it is released. They read a run
   from the model (`run_value`) and its structure from `s.sam.definition`; `s.sys` is gone.
