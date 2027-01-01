@@ -311,7 +311,7 @@ try
         fec.fes.attractor_distance = attractor_distance(fcs, Float64(s.sys_state.v_app),
                                                         Float64(s.sys_state.l_tether[1]))
         chi_set, az_attr, el_attr, dmin =
-            navigate_fig8(fec, Float64(s.sys_state.azimuth),
+            navigate_fig8(fec, guidance_azimuth(Float64(s.sys_state.azimuth)),
                           Float64(s.sys_state.elevation))
 
         # Entry state machine, descent limiter, open-loop entry override, feedback
@@ -505,7 +505,7 @@ try
         s.sys_state.var_07 = abs(chi_set) > deg2rad(fcs.course.entry_chi_max) ? w_lim : 0.0
         s.sys_state.var_08 = w_course          # course/heading blend weight [-]
         # Whole wing; sys_state.AoA is the centre panel only, which a turn twists away from.
-        s.sys_state.var_09 = rad2deg(span_mean_aoa(s.sys))
+        s.sys_state.var_09 = rad2deg(span_mean_aoa(s.sam))
         s.sys_state.fig_8 = Int16(fig8_n)      # live lap count
         s.sys_state.var_10 = l_set             # tether length setpoint [m]
         s.sys_state.var_11 = v_set             # REEL_OUT speed setpoint [m/s]

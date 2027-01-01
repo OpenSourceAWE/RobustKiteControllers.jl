@@ -3,9 +3,9 @@
 
 """
 Shrink a saved `.arrow` flight log by dropping the VSM panel-corner slots from
-every `SysState` field that carries them — `X`/`Y`/`Z`, `VX`/`VY`/`VZ`,
-`aero_force_x/y/z` and `drag_force_x/y/z`, the twelve fields sharing
-`SysState`'s `P` type parameter — about 78 % of a reel-out log, see
+every `SysState` field that carries them — `X`/`Y`/`Z`, `VX`/`VY`/`VZ`, the
+forces and the rest of the fields sized by `SysState`'s `P` type parameter
+([`point_fields`](@ref)) — about 78 % of a reel-out log, see
 `docs/log_size.md`. Optionally also decimates the rows (`every = n`).
 
 The corners are pure visualisation data written by
@@ -13,16 +13,16 @@ The corners are pure visualisation data written by
 them. `KiteViewers.update_segments!` only touches slots `1:n_points`, and
 `load_log` takes the position count from the file itself
 (`P = length(table.Z[1])`), so a shortened log loads and replays unchanged —
-no flag or version bump anywhere upstream. All twelve fields must end up the
+no flag or version bump anywhere upstream. All these fields must end up the
 same length regardless of how many corners each started with — `SysState`
 takes one `P` for all of them — so a log where `X`/`Y`/`Z` already lack
 corners but `VX`/`aero_force_*`/`drag_force_*` still carry them (as
 `SymbolicAWEModels` can produce) is cut per-field, not skipped.
 
-The slot layout is `points | panel_corners | wing origins | body origins`
-(`SymbolicAWEModels.position_slots`) in every one of the twelve fields. This
+The slot layout is `points | panel_corners | body origins`
+(`SymbolicAWEModels.position_slots`) in every one of these fields. This
 keeps the structural points and the trailing origins and cuts the corner
-block out of the middle, so the origins move down from slot 333 to 45. Only
+block out of the middle, so the V3's body origin moves down from slot 333 to 45. Only
 code that recomputes `position_slots` from a live model would notice; the
 viewer does not.
 
@@ -55,11 +55,11 @@ const Arrow = KiteUtils.Arrow
     n_struct_points(; project = nothing)
 
 How many leading `X`/`Y`/`Z` slots of the V3 model are structural points —
-everything after them is panel corners, then the wing/body origins the log
+everything after them is panel corners, then the body origins the log
 itself accounts for (see [`compress_log`](@ref)).
 
 Built the cheap way `simple_reelout_play.jl` builds its topology —
-`load_sys_struct_from_yaml` with `AeroNone`, the YAML half of `init` with no
+`load_authoring`, the YAML half of `init` with no
 model build — because only the count is wanted. `project` names a
 `system_*.yaml` under this package's `data/`; its settings decide the number of
 tether interior nodes (`segments`), hence the point count.
@@ -70,8 +70,7 @@ function n_struct_points(; project = nothing)
         set_data_path(normpath(joinpath(@__DIR__, "..", "data")))
         isnothing(project) && (project = selected_reelout_project())
         set = Settings(project_file(project))
-        sys_struct = load_sys_struct_from_yaml(joinpath(v3_data_path(), "struc_geometry.yaml");
-            set, aero_mode = SymbolicAWEModels.AeroNone())
+        sys_struct, _ = load_authoring(joinpath(v3_data_path(), "struc_geometry.yaml"); set)
         return length(sys_struct.points)
     finally
         set_data_path(data_path)
@@ -97,12 +96,17 @@ function log_colmeta(fullname::AbstractString, loaded_colmeta::AbstractDict)
 end
 
 """
-The twelve `SysState` fields that share its `P` type parameter, hence the
-ones a panel-corner cut must touch together — see [`compress_log`](@ref).
+    point_fields() -> Tuple
+
+The `SysState` fields sized by its `P` type parameter, one value per position slot, hence
+the ones a panel-corner cut must touch together — see [`compress_log`](@ref).
 """
-const P_FIELDS = (:X, :Y, :Z, :VX, :VY, :VZ,
-                   :aero_force_x, :aero_force_y, :aero_force_z,
-                   :drag_force_x, :drag_force_y, :drag_force_z)
+function point_fields()
+    state = Base.unwrap_unionall(SysState)
+    P = first(state.parameters)
+    return Tuple(f for (f, F) in zip(fieldnames(state), fieldtypes(state))
+                 if F isa Type && F <: StaticArray && P in F.parameters)
+end
 
 """
     compress_log(infile; outfile = nothing, n_points = nothing, n_origins = nothing,
@@ -116,16 +120,15 @@ unless `outfile` is given. Returns the path written.
 - `n_points`: leading structural-point slots, by default taken from the model
   with [`n_struct_points`](@ref). Pass it to compress a log of a different
   system without loading that system.
-- `n_origins`: trailing wing/body origin slots. By default read off the log —
-  `SymbolicAWEModels` logs one orientation frame per wing and per body, and one
-  origin slot each, so the length of the `Qw` column is the count. (The V3
-  reel-out logs carry two: the wing, plus a co-located rigid body.)
+- `n_origins`: trailing body origin slots. By default read off the log —
+  `SymbolicAWEModels` logs one orientation frame and one origin slot per body, so
+  the length of the `Qw` column is the count.
 - `project`: `system_*.yaml` handed to `slot_layout`; defaults to the selected
   reel-out project.
 - `every`: keep every n-th row as well (`1` = all rows, full rate). Defaults to
   `3`.
-- `keep_origins`: keep the trailing wing/body origin slots. `false` drops them
-  too, leaving every [`P_FIELDS`](@ref) field at exactly the structural points.
+- `keep_origins`: keep the trailing body origin slots. `false` drops them
+  too, leaving every [`point_fields`](@ref) field at exactly the structural points.
 - `compress`: LZ4 the arrow file, as `save_log` does by default.
 """
 function compress_log(infile::AbstractString; outfile = nothing, n_points = nothing,
@@ -141,7 +144,8 @@ function compress_log(infile::AbstractString; outfile = nothing, n_points = noth
     isnothing(n_origins) && (n_origins = length(sl.Qw[1]))
     P2 = n_points + (keep_origins ? n_origins : 0)
 
-    field_P = Dict(f => length(cols[f][1]) for f in P_FIELDS)
+    fields = point_fields()
+    field_P = Dict(f => length(cols[f][1]) for f in fields)
     for (f, P) in field_P
         n_corners = P - n_points - n_origins
         n_corners >= 0 || error("$f has $P position slots, fewer than the $n_points \
@@ -159,16 +163,14 @@ function compress_log(infile::AbstractString; outfile = nothing, n_points = noth
     end
 
     rows = 1:every:length(sl)
-    O = length(sl.Qw[1])
-    D = length(sl.flap_angle[1])
-
     keep(P) = keep_origins ? [1:n_points; (P - n_origins + 1):P] : collect(1:n_points)
-    cut(c, P) = [MVector{P2, KiteUtils.MyFloat}(view(c[i], keep(P))) for i in rows]
+    cut(c, P) = [MVector{P2}(view(c[i], keep(P))) for i in rows]
     thinned = every == 1 ? cols : map(c -> c[rows], cols)
-    newcols = merge(thinned, NamedTuple(f => cut(cols[f], field_P[f]) for f in P_FIELDS))
+    newcols = merge(thinned, NamedTuple(f => cut(cols[f], field_P[f]) for f in fields))
+    state_type = SysState{P2, Base.tail(Tuple(eltype(sl).parameters))...}
     small = KiteUtils.SysLog{P2}(syslog.name,
         log_colmeta(abspath(infile), syslog.colmeta),
-        SA.StructArray{SysState{P2, O, D}}(newcols))
+        SA.StructArray{state_type}(newcols), syslog.metadata)
 
     dest = isnothing(outfile) ? infile : outfile
     endswith(dest, ".arrow") || error("Output must be an .arrow file, got $dest")

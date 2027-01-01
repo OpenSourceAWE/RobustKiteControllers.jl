@@ -157,10 +157,9 @@ run's ratio stayed below the trigger.
 Since 2026-10-05 the plant carries parasitic drag on the wing. `wing_drag_coeff`
 in `data/kite_settings_psm_kernel.yaml` and `data/kite_settings_psm.yaml` is 0.07,
 the value of V3Kite's flight replays (`kite_settings_psm_replay.yaml`). Before, the
-key was 0.0 and inert in this package: V3Kite's `init` reads it but does not apply
-it. `apply_wing_drag!` (`examples/model_setup.jl`) now applies it with V3Kite's
-`distribute_wing_drag!` after settling, in `init_model` and in the relay flights
-of `build_turn_rate_table.jl`: the projected wing area (17.5 m²) is split equally
+key was 0.0 and inert in this package: V3Kite's `init` read it but did not apply
+it. The examples then applied it with V3Kite's `distribute_wing_drag!` after
+settling; V3Kite now applies it itself when it builds the model. The projected wing area (17.5 m²) is split equally
 over the 20 wing nodes, 0.88 m² each, each with a drag coefficient of 0.07. The
 kernel backend syncs the point drag and area every step; switching the drag off
 at a logged state changes the wing nodes' accelerations by up to 5.3 m/s².

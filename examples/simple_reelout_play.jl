@@ -18,7 +18,7 @@ log exists.
 
 The point/segment topology comes from `examples/v3_segments.jl`, exactly as in
 `simple_fig8_live.jl`, but built the cheap way `examples/export_v3_segments.jl`
-does: `load_sys_struct_from_yaml` on V3Kite's `struc_geometry.yaml` is the YAML
+does: `load_authoring` on V3Kite's `struc_geometry.yaml` is the YAML
 half of `init` with no model build, a second instead of minutes. Only the
 topology (which points a segment connects) has to match the log; point
 POSITIONS come from the log itself on every drawn frame, so the untrimmed YAML
@@ -107,8 +107,8 @@ end
 
 # Cheap-built structure, not a full `init`: only the topology is needed, and it is the
 # same whether the geometry is trimmed/settled or not (see the docstring above).
-sys_struct = load_sys_struct_from_yaml(joinpath(v3_data_path(), "struc_geometry.yaml");
-    set = project_set, aero_mode = SymbolicAWEModels.AeroNone())
+sys_struct, _ = load_authoring(joinpath(v3_data_path(), "struc_geometry.yaml");
+                               set = project_set)
 
 # ==================== VIEWER SETUP ========================= #
 

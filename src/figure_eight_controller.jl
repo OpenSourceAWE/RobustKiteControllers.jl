@@ -17,8 +17,9 @@ The reference path is a lemniscate in (azimuth, elevation), both in degrees.
 # Sign and frame conventions
 
 Bearing convention throughout: `0` = towards zenith, positive towards larger
-azimuth. In it, `chi_set` is directly comparable to `SysState.heading` — same
-zero, same sign, no `neg_azimuth` and no π correction anywhere in this file. The
+azimuth. The azimuth here is the guidance azimuth, KiteUtils' mirrored
+([`guidance_azimuth`](@ref)), so that `chi_set` is directly comparable to
+`SysState.heading` — same zero, same sign, no π correction anywhere in this file. The
 two differ only by the kite's ~13° course-minus-heading drift angle, which the
 guidance absorbs as a small steady-state cross-track bias.
 
@@ -778,10 +779,20 @@ function calc_attractor(fec::FigureEightController, azimuth, elevation)
 end
 
 """
+    guidance_azimuth(azimuth)
+
+The guidance azimuth of a KiteUtils azimuth (`SysState.azimuth`, or a log's), in the same
+unit. KiteUtils counts azimuth anti-clockwise seen from above, while a positive heading
+flies the kite clockwise, so the guidance mirrors it: a positive bearing then means a
+growing guidance azimuth. Works elementwise on a vector of azimuths.
+"""
+guidance_azimuth(azimuth) = -azimuth
+
+"""
     navigate_fig8(fec::FigureEightController, azimuth, elevation)
 
-`azimuth`/`elevation` in radians (as in `SysState`). Returns
-`(chi_set, az_attr, el_attr, dmin)`: the desired flight direction [rad] towards
+`azimuth` is the [`guidance_azimuth`](@ref) and `elevation` the elevation, both in radians.
+Returns `(chi_set, az_attr, el_attr, dmin)`: the desired flight direction [rad] towards
 the attractor point by great-circle navigation, the attractor position [deg],
 and the cross-track error [deg].
 

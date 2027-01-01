@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Needs KiteUtils 0.15. Since 0.14 its azimuth runs anti-clockwise seen from above. The
+  guidance mirrors it into its own frame with the new `guidance_azimuth`, wherever a
+  `SysState` or a log's azimuth enters: the reel-out loop, `fig8_metrics` and the examples.
+  A log written before KiteUtils 0.14 scores and plots mirrored.
+- The examples run on SymbolicAWEModels 0.21, KiteViewers 0.7.2 and V3Kite's KiteGeometry
+  port. SymbolicAWEModels is sourced from its `main` and V3Kite from its branch until their
+  next releases. They read a run from the model (`run_value`) and its structure from
+  `s.sam.definition`; `s.sys` is gone.
+- Julia 1.12 is no longer supported, because SymbolicAWEModels 0.21 needs 1.13.
+- `compress.jl` cuts every `SysState` field sized by the position slots, found from the
+  type, instead of a fixed list of twelve; KiteUtils 0.14 has twenty-four.
+- The examples leave the kite settings' `wing_drag_coeff` to V3Kite, which spreads it over
+  the wing nodes when it builds the model; `apply_wing_drag!` is gone. A non-zero coefficient now acts
+  during settling as well. Every kite settings file here has 0.0, so no run moves.
+
 ## v0.6.0 - 2026-12-15
 
 The version the paper "Robust Flight Path and Winch Control of Kite Power Systems using

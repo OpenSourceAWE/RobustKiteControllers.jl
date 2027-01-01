@@ -22,10 +22,10 @@ OrdinaryDiffEqNonlinearSolve = "127b3ac7-2247-4354-8eb6-78cf4e7c58e8"
 PrettyTables = "08abe8d2-0d0c-5749-adfa-8a2ac140af0d"
 Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 RobustAndOptimalControl = "21fd56a4-db03-40ee-82ee-a87907bee541"
+RobustKiteControllers = "6b1669b4-da33-4b52-bbac-669bd9da52ef"
 Rotations = "6038ab10-8711-5258-84ad-4b1120ba62dc"
 RuntimeGeneratedFunctions = "7e49a35a-f44a-4d26-94aa-eba1b4ca6b47"
 SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
-RobustKiteControllers = "6b1669b4-da33-4b52-bbac-669bd9da52ef"
 StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 SteadyStateDiffEq = "9672c7b4-1e72-59bd-8a11-6ac3964bc41f"
@@ -41,12 +41,13 @@ YAML = "ddb6d928-2868-570f-bddf-ab3f9cf99eb6"
 
 [sources]
 RobustKiteControllers = {path = ".."}
-V3Kite = {url = "https://github.com/OpenSourceAWE/V3Kite.jl", rev = "v2.0.0"}
+SymbolicAWEModels = {rev = "ed70f6c6b0118ae339003c650933cb0f13c02e67", url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"}
+V3Kite = {rev = "agent/86-v3kite-jl-build-the-v3-kites-on-symbolic", url = "https://github.com/OpenSourceAWE/V3Kite.jl"}
 
 [compat]
-KiteViewers = "0.7"
+KiteViewers = "0.7.2"
 MakieControlPlots = "0.1.20"
 RuntimeGeneratedFunctions = "0.5.24"
-SymbolicAWEModels = "0.20"
+SymbolicAWEModels = "0.21"
 V3Kite = "2"
 WinchControllers = "0.6.2"

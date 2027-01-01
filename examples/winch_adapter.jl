@@ -61,7 +61,7 @@ function winch_torque!(wpc::WinchPosController, s::V3KITE, set_length;
                                   reel_out_speed(s), winch_force(s),
                                   r, G, friction, s.dt,
                                   speed_limit, acceleration_limit; v_ff,
-                                  inertia = s.sys.winches[1].inertia_total)
+                                  inertia = run_value(s.sam, :winches, 1, :inertia_total))
 end
 
 """

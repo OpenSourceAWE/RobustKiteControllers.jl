@@ -25,6 +25,11 @@ which the `Logger(sam, steps)` constructor calls:
 | — | all remaining `SysState` fields (quaternions, turn rates, wind vectors, forces, moments, `twist_angles`, `flap_angle`, winch set values, `var_01..16`, …) | 454 | 10.2 % |
 | | **total** | **4462** | |
 
+Logs written since SymbolicAWEModels moved to KiteGeometry's `SystemDefinition` carry one
+origin slot and one `orient` frame per body, and none for the wing: 333 slots for the V3
+instead of 334, and `KiteUtils.SysState` holds 24 per-slot fields (forces, wind and
+accelerations among them) where this log held 12.
+
 4462 B × 42,663 samples ≈ **190 MB raw**. `save_log` defaults to `compress = true`
 (LZ4), which recovers only ~20 % on Float32 position data — hence 152 MB on disk.
 

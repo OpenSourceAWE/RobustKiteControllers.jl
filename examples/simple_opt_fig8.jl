@@ -400,7 +400,7 @@ try
 
         # L0 attractor guidance -> commanded course [rad].
         chi_set, az_attr, el_attr, dmin =
-            navigate_fig8(fec, Float64(s.sys_state.azimuth),
+            navigate_fig8(fec, guidance_azimuth(Float64(s.sys_state.azimuth)),
                           Float64(s.sys_state.elevation))
 
         # Entry state machine, descent limiter, open-loop entry override, feedback
@@ -468,7 +468,7 @@ try
         s.sys_state.var_07 = abs(chi_set) > deg2rad(fcs.course.entry_chi_max) ? w_lim : 0.0
         s.sys_state.var_08 = w_course          # course/heading blend weight [-]
         # Whole wing; sys_state.AoA is the centre panel only, which a turn twists away from.
-        s.sys_state.var_09 = rad2deg(span_mean_aoa(s.sys))
+        s.sys_state.var_09 = rad2deg(span_mean_aoa(s.sam))
         s.sys_state.fig_8 = Int16(fig8[])      # live lap count
         # Not filled anywhere in the model chain: without this the log and the viewer read 0.
         s.sys_state.v_wind_200m .= calc_wind_factor(s.am, 200.0) .* s.sys_state.v_wind_gnd

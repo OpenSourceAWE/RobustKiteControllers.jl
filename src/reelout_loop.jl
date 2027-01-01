@@ -28,8 +28,7 @@ function step_commands!(st::RunState, setup, plant, t)
     fec.fes.attractor_distance = attractor_distance(fcs, Float64(ss.v_app),
                                                     Float64(ss.l_tether[1]))
     chi_set, az_attr, el_attr, dmin =
-        navigate_fig8(fec, Float64(ss.azimuth),
-                      Float64(ss.elevation))
+        navigate_fig8(fec, guidance_azimuth(Float64(ss.azimuth)), Float64(ss.elevation))
     chi_set, az_attr, el_attr = xtrack_input!(st, setup, plant, t, chi_set, az_attr, el_attr)
 
     cmd = steering_command!(st, setup, plant, t, chi_set, dmin)
@@ -61,17 +60,15 @@ function xtrack_input!(st::RunState, setup, plant, t, chi_set, az_attr, el_attr)
     (isnothing(xtrack_offset) || st.cc.phase < xtrack_phase) && return chi_set, az_attr, el_attr
     isnan(st.xt_start) && (st.xt_start = t)
     offset = xtrack_offset(t - st.xt_start)
+    az, el = guidance_azimuth(Float64(ss.azimuth)), Float64(ss.elevation)
     if offset != 0
         na, ne = path_normal(fec, attractor_index(fec))
         az_attr += offset * na / cosd(el_attr)
         el_attr += offset * ne
-        chi_set = _bearing(Float64(ss.azimuth),
-                                                 Float64(ss.elevation),
-                                                 deg2rad(az_attr), deg2rad(el_attr))
+        chi_set = _bearing(az, el, deg2rad(az_attr), deg2rad(el_attr))
     end
     push!(st.xt_t, t); push!(st.xt_delta, offset)
-    push!(st.xt_d, signed_cross_track(fec, rad2deg(Float64(ss.azimuth)),
-                                   rad2deg(Float64(ss.elevation))))
+    push!(st.xt_d, signed_cross_track(fec, rad2deg(az), rad2deg(el)))
     push!(st.xt_q, fec.last_idx)
     push!(st.xt_phase, st.cc.phase); push!(st.xt_L, Float64(ss.l_tether[1]))
     push!(st.xt_va, Float64(ss.v_app)); push!(st.xt_dp, st.rel_depower_prev)
@@ -1182,7 +1179,7 @@ function record_step!(st::RunState, setup, plant, t, commands)
     push!(st.geom_az_amp, 0.5 * (az_hi_g - az_lo_g))
     push!(st.geom_el_h, el_hi_g - el_lo_g)
     push!(st.geom_d_raw, path_distance(st.raw_az, st.raw_el,
-                                    rad2deg(Float64(ss.azimuth)),
+                                    rad2deg(guidance_azimuth(Float64(ss.azimuth))),
                                     rad2deg(Float64(ss.elevation))))
     ss.fig_8 = Int16(st.fig8_n)   # live lap count
     ss.var_10 = st.l_set          # tether length setpoint [m]
