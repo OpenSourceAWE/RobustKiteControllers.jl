@@ -2,7 +2,7 @@
 
 julia_version = "1.13.6"
 manifest_format = "2.1"
-project_hash = "7c4cffe634434dea1301da18e69f56c864304785"
+project_hash = "b380c0bdc10662b287be401171397c580c1e5f28"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -214,10 +214,10 @@ version = "1.11.0"
 
 [[deps.AtmosphericModels]]
 deps = ["FFTW", "HypergeometricFunctions", "KiteUtils", "LinearAlgebra", "MeshGrid", "NPZ", "Printf", "Random", "SHA", "Scratch", "StableRNGs", "Statistics"]
-git-tree-sha1 = "875d0e2c680a3af17efd72da061138b0b3150c37"
+git-tree-sha1 = "29228ca6392917798d849f7423f93c631985163c"
 registries = "General"
 uuid = "c59cac55-771d-4f45-b14d-1c681463a295"
-version = "0.3.13"
+version = "0.3.15"
 
 [[deps.Automa]]
 deps = ["PrecompileTools", "TranscodingStreams"]
@@ -1885,17 +1885,17 @@ version = "0.8.5"
 
 [[deps.KitePodModels]]
 deps = ["DocStringExtensions", "KiteUtils", "Reexport"]
-git-tree-sha1 = "1bbaea161915c99ec9df1afb749ae3008542e37a"
+git-tree-sha1 = "02f70f8ca68e329b9d5d134000e3bcb99cb19546"
 registries = "General"
 uuid = "9de5dc81-f971-414a-927b-652b2f41c539"
-version = "0.4.3"
+version = "0.4.4"
 
 [[deps.KiteUtils]]
 deps = ["Arrow", "CSV", "DocStringExtensions", "LinearAlgebra", "OrderedCollections", "Parameters", "Parsers", "Pkg", "PrecompileTools", "RecursiveArrayTools", "ReferenceFrameRotations", "Rotations", "StaticArrays", "StructArrays", "StructTypes", "YAML"]
-git-tree-sha1 = "9732b26932613962ea1c089b27004462ba6056b4"
+git-tree-sha1 = "93178a57fcc1885b476aec6b69ae1837954d1411"
 registries = "General"
 uuid = "90980105-b163-44e5-ba9f-8b1c83bb0533"
-version = "0.14.2"
+version = "0.15.0"
 
 [[deps.KiteViewers]]
 deps = ["FileIO", "GLMakie", "GeometryBasics", "Joysticks", "KiteUtils", "LinearAlgebra", "Parameters", "Pkg", "PrecompileTools", "Printf", "Reexport", "Rotations", "StaticArrays", "StructArrays", "Timers"]
@@ -3897,8 +3897,9 @@ version = "0.2.8"
 
 [[deps.SymbolicAWEModels]]
 deps = ["ADTypes", "AtmosphericModels", "DataInterpolations", "Dates", "DocStringExtensions", "ForwardDiff", "KiteGeometry", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "LinearSolve", "ModelingToolkit", "OrderedCollections", "OrdinaryDiffEqBDF", "OrdinaryDiffEqCore", "Parameters", "Pkg", "PrecompileTools", "Printf", "Reexport", "SHA", "Serialization", "SparseArrays", "StaticArrays", "Statistics", "Suppressor", "SymbolicIndexingInterface", "SymbolicUtils", "Symbolics", "TOML", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "f039d9db45fb667f755187386f16f260198f8792"
-registries = "General"
+git-tree-sha1 = "81856396f4024dd2e8ffee8ea4205f701d4671df"
+repo-rev = "agent/RobustKiteControllers.jl-31"
+repo-url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"
 uuid = "9c9a347c-5289-41db-a9b9-25ccc76c3360"
 version = "0.21.0"
 weakdeps = ["GeometryBasics", "MakieControlPlots"]
@@ -4150,7 +4151,7 @@ version = "1.29.0"
 
 [[deps.V3Kite]]
 deps = ["AtmosphericModels", "CSV", "DataFrames", "Dates", "DiscretePIDs", "HDF5", "KitePodModels", "KiteUtils", "LaTeXStrings", "LinearAlgebra", "ModelingToolkit", "ModelingToolkitBase", "Parameters", "PrecompileTools", "Printf", "REPL", "Rotations", "Serialization", "StaticArrays", "Statistics", "SymbolicAWEModels", "SymbolicIndexingInterface", "UnPack", "VortexStepMethod", "YAML"]
-git-tree-sha1 = "48ba659120720952bc77c238544fb2aa5552dadd"
+git-tree-sha1 = "e025b8bcd8facf92e0b6cad7876a309e5b9cc919"
 repo-rev = "agent/86-v3kite-jl-build-the-v3-kites-on-symbolic"
 repo-url = "https://github.com/OpenSourceAWE/V3Kite.jl"
 uuid = "4caac9c8-c726-438f-ab10-3553e918eab1"
@@ -4221,17 +4222,17 @@ version = "0.1.4"
 
 [[deps.WinchControllers]]
 deps = ["DiscretePIDs", "DocStringExtensions", "FiniteDiff", "KiteUtils", "LinearAlgebra", "NLsolve", "Parameters", "Pkg", "StaticArrays", "Statistics", "StructTypes", "Timers", "WinchModels", "YAML"]
-git-tree-sha1 = "7e02043214261c696875e4fddf924e4feda6e3ab"
+git-tree-sha1 = "eff90a20aeaf29a0aee3e01923aa7a54ddeec97e"
 registries = "General"
 uuid = "9e74470a-8ab1-4f32-b878-f32ebd236ea2"
-version = "0.6.6"
+version = "0.6.7"
 
 [[deps.WinchModels]]
 deps = ["DiscretePIDs", "KiteUtils", "Parameters"]
-git-tree-sha1 = "186ac59bf603167f7fea554893ec52a86a8d9e1d"
+git-tree-sha1 = "f8ff2b1de29a2f7c1770ef9dddc0d8338a467f17"
 registries = "General"
 uuid = "7dcfa46b-7979-4771-bbf4-0aee0da42e1f"
-version = "0.3.14"
+version = "0.3.15"
 
     [deps.WinchModels.extensions]
     WinchModelsMATLABExt = "MATLAB"

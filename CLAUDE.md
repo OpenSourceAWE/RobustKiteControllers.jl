@@ -332,8 +332,9 @@ parameter (`RunSetup{S}`) built by the caller's `init_model`:
 ## Current state
 
 - V3Kite is sourced from the branch of its KiteGeometry port (V3Kite.jl#87, `url`/`rev`)
-  until its release. This needs SymbolicAWEModels 0.21, KiteUtils 0.14, KiteGeometry 0.8.3,
-  VortexStepMethod 6.1 and KiteViewers 0.7.2.
+  until its release, and SymbolicAWEModels from the branch that allows KiteUtils 0.15
+  (SymbolicAWEModels.jl#586). This needs SymbolicAWEModels 0.21, KiteUtils 0.15,
+  KiteGeometry 0.8.3, VortexStepMethod 6.1 and KiteViewers 0.7.2.
 - V3Kite.jl#87 does not apply `wing_mass` and `wing_drag_coeff` of the kite settings;
   V3Kite.jl#115 does. Both are 0.0 in every kite settings file here.
 
