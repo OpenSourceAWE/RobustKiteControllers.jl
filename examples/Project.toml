@@ -41,7 +41,7 @@ YAML = "ddb6d928-2868-570f-bddf-ab3f9cf99eb6"
 
 [sources]
 RobustKiteControllers = {path = ".."}
-SymbolicAWEModels = {rev = "agent/RobustKiteControllers.jl-31", url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"}
+SymbolicAWEModels = {rev = "ed70f6c6b0118ae339003c650933cb0f13c02e67", url = "https://github.com/OpenSourceAWE/SymbolicAWEModels.jl"}
 V3Kite = {rev = "agent/86-v3kite-jl-build-the-v3-kites-on-symbolic", url = "https://github.com/OpenSourceAWE/V3Kite.jl"}
 
 [compat]
